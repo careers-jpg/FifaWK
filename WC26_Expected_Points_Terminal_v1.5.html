@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC26 Expected Points Terminal — LDS Advisory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0D12; --panel:#10151D; --panel2:#0D1118; --line:#1E2734;
+  --ink:#E6ECF3; --dim:#7C8A99; --faint:#4A5564;
+  --volt:#B6F23E; --amber:#F2A93B; --red:#E5604C; --blue:#5BA8F5;
+  --mono:'IBM Plex Mono',monospace; --disp:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--disp);font-size:14px;line-height:1.5;
+  background-image:radial-gradient(ellipse 800px 400px at 70% -10%, rgba(182,242,62,.05), transparent)}
+::selection{background:var(--volt);color:#0A0D12}
+
+/* ===== header ===== */
+header{border-bottom:1px solid var(--line);padding:22px 28px 18px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.brand .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--volt);text-transform:uppercase}
+.brand h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.brand h1 .dim{color:var(--dim);font-weight:400}
+.meta{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:right;line-height:1.7}
+.meta b{color:var(--ink);font-weight:500}
+
+/* ===== tabs ===== */
+nav{display:flex;gap:2px;padding:0 28px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:none;border-bottom:2px solid transparent;color:var(--dim);font-family:var(--mono);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:13px 16px;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--volt);border-bottom-color:var(--volt)}
+nav button:focus-visible{outline:2px solid var(--volt);outline-offset:-2px}
+
+main{padding:24px 28px 80px;max-width:1340px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+
+/* ===== KPI strip ===== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:22px}
+.kpi{background:var(--panel);padding:14px 16px}
+.kpi .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.kpi .v{font-size:22px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:12px;color:var(--dim);font-weight:400}
+
+/* ===== filters ===== */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filters input[type=text],.filters select{background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  font-family:var(--mono);font-size:12px;padding:8px 10px;min-width:130px}
+.filters input:focus,.filters select:focus{outline:1px solid var(--volt)}
+.seg{display:flex;border:1px solid var(--line)}
+.seg button{background:var(--panel);border:none;color:var(--dim);font-family:var(--mono);font-size:11px;padding:8px 13px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--volt);color:#0A0D12;font-weight:600}
+.hint{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-left:auto}
+
+/* ===== table ===== */
+.twrap{overflow-x:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead th{background:var(--panel2);font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0}
+thead th:first-child,thead th:nth-child(2){text-align:left}
+thead th.sorted{color:var(--volt)}
+tbody td{padding:8px 10px;border-bottom:1px solid #141B25;font-size:12.5px;text-align:right;white-space:nowrap}
+tbody td:first-child,tbody td:nth-child(2){text-align:left}
+tbody tr:hover{background:#131A24}
+tbody tr.locked{background:rgba(182,242,62,.06)}
+tbody tr.excluded{opacity:.32}
+tbody tr.dropped{opacity:.40}
+.pname{font-weight:500;cursor:default}
+.pname .est{color:var(--amber);font-family:var(--mono);font-size:10px;margin-left:4px}
+.pname .gone{color:var(--red);font-family:var(--mono);font-size:9px;margin-left:6px;border:1px solid rgba(229,96,76,.5);padding:1px 4px}
+.notebtn{background:none;border:none;color:var(--faint);cursor:pointer;font-size:12px;padding:0 4px 0 0;vertical-align:baseline}
+.notebtn.nv{color:var(--volt)} .notebtn.nm{color:var(--faint)} .notebtn:hover{color:var(--ink)} .notebtn.open{color:var(--amber)}
+.noterow td{padding:0 10px 10px 28px;border-bottom:1px solid #141B25}
+.notebox{font-size:12px;line-height:1.6;color:#C2CBD6;background:var(--panel2);border-left:2px solid var(--faint);padding:8px 12px;max-width:760px}
+.notebox.nv{border-left-color:var(--volt)} .notebox.nm{border-left-color:var(--faint)}
+.noteflag{font-family:var(--mono);font-size:9px;letter-spacing:.1em;margin-right:8px;color:var(--dim)}
+.notebox.nv .noteflag{color:var(--volt)}
+.pos{font-family:var(--mono);font-size:10px;padding:2px 6px;border:1px solid var(--line);color:var(--dim)}
+.pos.GK{color:var(--blue);border-color:rgba(91,168,245,.4)}
+.pos.DEF{color:var(--volt);border-color:rgba(182,242,62,.35)}
+.pos.MID{color:var(--amber);border-color:rgba(242,169,59,.4)}
+.pos.FWD{color:var(--red);border-color:rgba(229,96,76,.4)}
+.diffbadge{font-family:var(--mono);font-size:9px;color:#0A0D12;background:var(--volt);padding:1px 5px;margin-left:6px;font-weight:600}
+td .pricein{width:52px;background:transparent;border:1px solid transparent;color:var(--ink);font-family:var(--mono);font-size:12.5px;text-align:right;padding:2px 4px}
+td .pricein:hover{border-color:var(--line)}
+td .pricein:focus{outline:none;border-color:var(--volt);background:var(--panel)}
+.ppm-hot{color:var(--volt);font-weight:600}
+.anatomy{display:flex;height:7px;width:120px;background:#141B25;overflow:hidden}
+.anatomy span{height:100%}
+.an-g{background:var(--red)}.an-a{background:var(--amber)}.an-c{background:var(--volt)}.an-ap{background:#3A4757}.an-m{background:var(--blue)}
+.rowact{display:flex;gap:5px;justify-content:flex-end}
+.rowact button{background:none;border:1px solid var(--line);color:var(--dim);font-family:var(--mono);font-size:10px;width:24px;height:22px;cursor:pointer}
+.rowact button:hover{color:var(--ink);border-color:var(--dim)}
+.rowact button.on-lock{background:var(--volt);color:#0A0D12;border-color:var(--volt)}
+.rowact button.on-x{background:var(--red);color:#fff;border-color:var(--red)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
+
+/* ===== optimizer ===== */
+.optgrid{display:grid;grid-template-columns:340px 1fr;gap:22px}
+@media(max-width:980px){.optgrid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);padding:18px}
+.card h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.runbtn{width:100%;background:var(--volt);color:#0A0D12;border:none;font-family:var(--mono);font-weight:600;font-size:13px;
+  letter-spacing:.1em;text-transform:uppercase;padding:14px;cursor:pointer;margin-top:6px}
+.runbtn:hover{filter:brightness(1.08)}
+.runbtn:disabled{opacity:.5;cursor:wait}
+.constraints{font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:2}
+.constraints b{color:var(--ink);font-weight:500}
+.budgetbar{height:8px;background:#141B25;margin:8px 0 4px;position:relative}
+.budgetbar i{display:block;height:100%;background:var(--volt);transition:width .4s}
+.budgetbar.over i{background:var(--red)}
+.pitch{background:linear-gradient(180deg,#0E1B12,#0C1610);border:1px solid #1E3324;padding:24px 14px;position:relative}
+.pitch::before{content:'';position:absolute;inset:10px;border:1px solid rgba(182,242,62,.12);pointer-events:none}
+.prow{display:flex;justify-content:center;gap:10px;margin:14px 0;flex-wrap:wrap}
+.chip{background:#10151Dee;border:1px solid var(--line);min-width:118px;padding:8px 10px;text-align:center;position:relative;cursor:pointer}
+.chip:hover{border-color:var(--red)}
+.chip .n{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.chip .s{font-family:var(--mono);font-size:9.5px;color:var(--dim);margin-top:2px}
+.chip .pts{font-family:var(--mono);font-size:11px;color:var(--volt);font-weight:600}
+.chip .cap{position:absolute;top:-8px;right:-8px;background:var(--amber);color:#0A0D12;font-family:var(--mono);font-weight:700;
+  font-size:10px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.bench{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.bench .blab{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;text-align:center;margin-bottom:8px}
+.bench .chip{opacity:.75;min-width:104px}
+.natcounts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.natcounts span{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);padding:3px 8px;color:var(--dim)}
+.natcounts span.max{color:var(--amber);border-color:rgba(242,169,59,.5)}
+.empty{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center;padding:60px 20px}
+
+/* ===== methodology / rules ===== */
+.prose{max-width:860px}
+.prose h2{font-size:19px;margin:26px 0 10px;letter-spacing:-.01em}
+.prose h2:first-child{margin-top:0}
+.prose p{color:#C2CBD6;margin-bottom:12px;font-size:13.5px}
+.prose code{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);padding:1px 6px;color:var(--volt)}
+.prose .srcs{font-family:var(--mono);font-size:11px;color:var(--dim);line-height:2;border-left:2px solid var(--line);padding-left:14px;margin:14px 0}
+.scoring{width:100%;max-width:560px;border:1px solid var(--line);margin:10px 0 18px}
+.scoring td{padding:7px 12px;border-bottom:1px solid #141B25;font-size:12.5px}
+.scoring td:last-child{text-align:right;font-family:var(--mono);color:var(--volt)}
+.scoring tr.h td{background:var(--panel2);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.warn{border:1px solid rgba(242,169,59,.4);background:rgba(242,169,59,.06);padding:12px 16px;font-size:12.5px;color:#E8D5B0;margin:16px 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:18px 28px;font-family:var(--mono);font-size:10px;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:700px){header,main,nav{padding-left:14px;padding-right:14px}.brand h1{font-size:20px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="eyebrow">LDS Advisory · Tournament Intelligence</div>
+    <h1>WC26 <span class="dim">/</span> Expected Points Terminal <span style="font-size:13px;color:var(--amber);font-family:var(--mono);vertical-align:middle">GROUP STAGE MD1–3</span></h1>
+  </div>
+  <div class="meta">
+    Scope: <b>group stage only</b> (unlimited transfers reset before the R32) · Budget <b>$100.0m</b> · 2 GK / 5 DEF / 5 MID / 3 FWD · max <b>3</b> per nation<br>
+    Odds basis: bookmaker-derived group projections (all 48 teams, per group) + DraftKings scorer board · compiled <b>10 Jun 2026</b>
+  </div>
+</header>
+
+<nav>
+  <button class="on" data-tab="db">Player Database</button>
+  <button data-tab="opt">Squad Optimizer</button>
+  <button data-tab="meth">Methodology</button>
+  <button data-tab="rules">Scoring Rules</button>
+</nav>
+
+<main>
+
+<!-- ============ DATABASE ============ -->
+<section id="tab-db" class="tab on">
+  <div class="kpis">
+    <div class="kpi"><div class="l">Players modeled</div><div class="v" id="k-n">—</div></div>
+    <div class="kpi"><div class="l">Nations covered</div><div class="v" id="k-nat">—</div></div>
+    <div class="kpi"><div class="l">Top projected scorer</div><div class="v" id="k-top" style="font-size:15px">—</div></div>
+    <div class="kpi"><div class="l">Best value (pts/$m)</div><div class="v" id="k-val" style="font-size:15px">—</div></div>
+  </div>
+
+  <div class="filters">
+    <input type="text" id="f-search" placeholder="search player / nation…">
+    <div class="seg" id="f-pos">
+      <button class="on" data-p="ALL">ALL</button><button data-p="GK">GK</button>
+      <button data-p="DEF">DEF</button><button data-p="MID">MID</button><button data-p="FWD">FWD</button>
+    </div>
+    <select id="f-nat"><option value="">All nations</option></select>
+    <select id="f-max">
+      <option value="">Any price</option><option value="5">≤ $5.0m</option><option value="6">≤ $6.0m</option>
+      <option value="7">≤ $7.0m</option><option value="8">≤ $8.0m</option>
+    </select>
+    <label style="font-family:var(--mono);font-size:11px;color:var(--dim);display:flex;align-items:center;gap:6px">
+      <input type="checkbox" id="f-diff"> differentials only (&lt;5% owned)
+    </label>
+    <label style="font-family:var(--mono);font-size:11px;color:var(--dim);display:flex;align-items:center;gap:6px">
+      <input type="checkbox" id="f-hidedrop" checked> hide players dropped from official pool
+    </label>
+    <span class="hint">prices are editable — click any price to correct it from the official game · ~ = estimated price</span>
+  </div>
+
+  <div class="twrap">
+    <table id="dbtable">
+      <thead><tr>
+        <th data-k="name">Player</th><th data-k="team">Nation</th><th data-k="pos">Pos</th>
+        <th data-k="price">Price $m</th><th data-k="own">Own %</th><th data-k="gb">GB odds</th>
+        <th data-k="games">Exp starts</th><th data-k="d1" title="Matchday 1 kickoff date — group day-order repeats every round">MD1</th><th data-k="xg">xG group</th><th data-k="xa">xA group</th>
+        <th data-k="pts" class="sorted">Proj pts ▾</th><th data-k="ppm">Pts / $m</th>
+        <th>Points anatomy</th><th>Opt</th>
+      </tr></thead>
+      <tbody id="dbbody"></tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--red)"></i>goals</span>
+    <span><i style="background:var(--amber)"></i>assists</span>
+    <span><i style="background:var(--volt)"></i>clean sheets</span>
+    <span><i style="background:#3A4757"></i>appearances</span>
+    <span><i style="background:var(--blue)"></i>micro-bonuses (SoT / chances / tackles / saves)</span>
+    <span style="margin-left:auto">⊙ = lock into squad &nbsp; ✕ = exclude from optimizer</span>
+  </div>
+</section>
+
+<!-- ============ OPTIMIZER ============ -->
+<section id="tab-opt" class="tab">
+  <div class="optgrid">
+    <div>
+      <div class="card">
+        <h3>Optimization brief</h3>
+        <div class="constraints">
+          Objective: <b>max E[points]</b> over MD1–3 only<br>
+          = best XI + captain-ladder uplift + reactive bench<br>
+          Late-slot bench weighted <b>2×</b> (sub-in option)<br>
+          Budget &nbsp;<b>$100.0m</b><br>
+          Quotas &nbsp;<b>2 GK · 5 DEF · 5 MID · 3 FWD</b><br>
+          Nation cap &nbsp;<b>≤ 3 players</b><br>
+          Locked <b id="c-lock">0</b> · Excluded <b id="c-exc">0</b>
+        </div>
+        <button class="runbtn" id="runopt">Run optimizer</button>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:10px">
+          Randomized local search, 6 restarts × 4,000 swap iterations. Re-run after editing prices or locks.
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Squad ledger</h3>
+        <div class="constraints">
+          Spend <b id="o-spend">—</b> &nbsp;·&nbsp; In the bank <b id="o-itb">—</b>
+          <div class="budgetbar" id="o-bar"><i style="width:0%"></i></div>
+          Projected points (XI + captain ladder + reactive bench) <b id="o-pts">—</b><br>
+          Suggested first captain <b id="o-cap" style="color:var(--amber)">—</b>
+        </div>
+        <div style="font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin-top:12px">Kickoff coverage (MD1 slots)</div>
+        <div class="natcounts" id="o-slots"></div>
+        <div class="natcounts" id="o-nats"></div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;border:none;background:none">
+      <div id="pitchwrap"><div class="empty">Run the optimizer to generate the squad.<br>Tip: lock your conviction picks in the database first.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHODOLOGY ============ -->
+<section id="tab-meth" class="tab prose">
+  <h2>What this model does</h2>
+  <p>The terminal converts <strong>bookmaker-implied expectations</strong> into <strong>FIFA Fantasy expected points</strong> for the <strong>group stage only (Matchdays 1–3)</strong>, then optimizes a 15-man squad under the official constraints. Why this scope: unlimited free transfers reset before the Round of 32, so the group stage is a closed problem — every team plays exactly 3 matches, progression odds are irrelevant, and the knockout squad is a fresh optimization later. Goals and assists alone capture roughly half of fantasy scoring, so the engine is built in layers.</p>
+
+  <h2>Layer 1 — Team layer (group-specific output)</h2>
+  <p>For each nation: odds-derived projected goals and assists <em>across its 3 actual group fixtures</em>, a per-match clean-sheet probability calibrated to the specific group opponents (Spain facing Cape Verde / Saudi Arabia / Uruguay ≈ 62% per match; Norway facing France ≈ 30%), and an expected goals-conceded penalty. No progression weighting — all teams play 3.</p>
+
+  <h2>Layer 2 — Player layer (the bookie database)</h2>
+  <p>Each player's share of his team's goals is calibrated from the DraftKings Golden Boot odds board (103 players, implied probabilities) — e.g. Mbappé ≈ 34% of France's goals, Haaland ≈ 40% of Norway's. Shares are scale-free, so they apply directly to group output. Assist shares blend bookmaker context with qualifying creation data. <code>xG_group = team_group_goals × goal_share</code> and <code>xA_group = team_group_assists × assist_share</code> are the headline columns. Micro-bonus rates (shots on target, chances created, tackles, saves) are role-based per-match estimates.</p>
+
+  <h2>Layer 3 — Fantasy conversion</h2>
+  <p>Per the official scoring matrix: <code>pts = 2·apps + xG·posValue + 3·xA + CS·(5 or 1) − conceded + micro + differential</code>, where posValue is 9/7/6/5 for GK/DEF/MID/FWD. Players under 5% ownership receive an expected-value uplift for the +2 scouting bonus. A small per-match deduction covers cards. Start probability discounts rotation risks (e.g. Neymar, Morata, France's #9 carousel).</p>
+
+  <h2>Layer 4 — Staggered-kickoff option value</h2>
+  <p>World Cup Fantasy lets you substitute and switch captain <em>during</em> a live round — but only to players who haven't kicked off yet. That makes a squad spread across kickoff slots structurally more valuable than a points-identical squad bunched on one day. Each round's matches follow the group day-order (A→L), so a team's Matchday-1 date is a stable proxy for its slot every round. The optimizer prices two mechanisms: <strong>(1) the reactive bench</strong> — a bench player who kicks off after the median XI slot is weighted at 0.30 instead of 0.15, because you can sub him in if an earlier starter blanks; and <strong>(2) the captain ladder</strong> — with at least two captain-grade players (≥5.0 pts/game) in different slots, the captain uplift rises from 0.85× to 1.0×, reflecting the stick-or-twist re-roll (e.g. captain Mbappé on Jun 16; if he blanks, switch to Kane on Jun 17). The ledger shows your kickoff coverage and warns if you have no ladder.</p>
+
+  <h2>Optimizer</h2>
+  <p>Greedy seed by points-per-million, then randomized local search (positional swaps) maximizing <code>XI points + 0.9 × best-player points (captain) + 0.15 × bench points</code> subject to budget, quotas and the 3-per-nation cap, with the best XI re-selected across all 7 legal formations on every evaluation.</p>
+
+  <div class="warn"><strong>Honest caveats.</strong> Prices marked ~ are estimates — click to correct them from the official game before optimizing. Group projections are aggregated from betting markets per group, not from 36 individual match odds, so matchday-level granularity (e.g. Mexico's soft opener vs a harder MD3) is averaged. Odds are a pre-tournament snapshot (10 Jun 2026); confirmed lineups on the day overrule any start-probability estimate. Re-run before the Round of 32 with knockout-scope data — this squad is built to be torn up after MD3.</p></div>
+
+  <div class="srcs">
+    SOURCES · DraftKings Golden Boot odds board (103 players) via RotoWire · RotoWire team projections, all 48 nations (odds-based) · FIFA Fantasy official price list &amp; ownership via RotoWire group-stage rankings · Official rules: play.fifa.com/fantasy
+  </div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section id="tab-rules" class="tab prose">
+  <h2>Official scoring — the numbers that drive the model</h2>
+  <table class="scoring">
+    <tr class="h"><td>All players</td><td></td></tr>
+    <tr><td>Appearance (any) / 60+ minutes</td><td>+1 / +2 total</td></tr>
+    <tr><td>Assist</td><td>+3</td></tr>
+    <tr><td>Winning a penalty / conceding one</td><td>+2 / −1</td></tr>
+    <tr><td>Yellow / red / own goal</td><td>−1 / −2 / −2</td></tr>
+    <tr class="h"><td>Goals by position</td><td></td></tr>
+    <tr><td>Goalkeeper / Defender / Midfielder / Forward</td><td>+9 / +7 / +6 / +5</td></tr>
+    <tr><td>Direct free-kick goal</td><td>+1 extra</td></tr>
+    <tr class="h"><td>Defensive</td><td></td></tr>
+    <tr><td>Clean sheet — GK &amp; DEF (60+ min) / MID</td><td>+5 / +1</td></tr>
+    <tr><td>Each goal conceded after the first (GK/DEF)</td><td>−1</td></tr>
+    <tr><td>GK: penalty save / every 3 saves</td><td>+3 / +1</td></tr>
+    <tr class="h"><td>Micro-bonuses</td><td></td></tr>
+    <tr><td>MID: every 3 tackles / every 2 chances created</td><td>+1 / +1</td></tr>
+    <tr><td>FWD: every 2 shots on target</td><td>+1</td></tr>
+    <tr class="h"><td>Scouting bonus</td><td></td></tr>
+    <tr><td>Score &gt;4 pts while owned by &lt;5% of managers</td><td>+2</td></tr>
+  </table>
+  <p><strong>Structural rules:</strong> $100m budget (→ $105m from the Round of 32), fixed prices all tournament, max 3 per nation in the group stage, captain scores double and can be switched mid-round to a player who hasn't played yet, bench scores only via substitution, and transfers are unlimited until kickoff on 11 June and again before the Round of 32.</p>
+  <p><strong>Model implications:</strong> defender and midfielder goals are worth 40–20% more than forward goals; clean-sheet defenders from Spain/England/Argentina are point machines; the 3-per-nation cap forces diversification; and sub-5% owned players carry a hidden +2 expected-value kicker.</p>
+</section>
+
+</main>
+
+<footer>
+  <span>LDS ADVISORY · WC26 EXPECTED POINTS TERMINAL v1.5 · start probs corrected for 9 players 10 Jun 2026</span>
+  <span>MODEL, NOT GOSPEL — VOETBAL BLIJFT VOETBAL</span>
+</footer>
+
+<script>
+/* ================= DATA ================= */
+const TEAMS = {
+ ESP:{n:"Spain",f:"🇪🇸",g:3.0,pg:8.68,pa:4.43,cs:.62,cp:.08,d1:15}, GER:{n:"Germany",f:"🇩🇪",g:3.0,pg:8.12,pa:3.87,cs:.48,cp:.14,d1:14},
+ BRA:{n:"Brazil",f:"🇧🇷",g:3.0,pg:7.37,pa:4.10,cs:.50,cp:.12,d1:13}, FRA:{n:"France",f:"🇫🇷",g:3.0,pg:6.64,pa:3.80,cs:.48,cp:.14,d1:16},
+ ENG:{n:"England",f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",g:3.0,pg:6.11,pa:3.94,cs:.58,cp:.10,d1:17}, ARG:{n:"Argentina",f:"🇦🇷",g:3.0,pg:6.09,pa:3.92,cs:.55,cp:.10,d1:16},
+ POR:{n:"Portugal",f:"🇵🇹",g:3.0,pg:5.93,pa:3.86,cs:.50,cp:.12,d1:17}, BEL:{n:"Belgium",f:"🇧🇪",g:3.0,pg:6.25,pa:3.92,cs:.50,cp:.12,d1:15},
+ NED:{n:"Netherlands",f:"🇳🇱",g:3.0,pg:5.59,pa:3.63,cs:.45,cp:.16,d1:14}, SUI:{n:"Switzerland",f:"🇨🇭",g:3.0,pg:5.68,pa:3.93,cs:.45,cp:.16,d1:13},
+ COL:{n:"Colombia",f:"🇨🇴",g:3.0,pg:5.05,pa:2.34,cs:.38,cp:.20,d1:17}, MEX:{n:"Mexico",f:"🇲🇽",g:3.0,pg:5.17,pa:3.46,cs:.42,cp:.18,d1:11},
+ NOR:{n:"Norway",f:"🇳🇴",g:3.0,pg:4.77,pa:3.34,cs:.30,cp:.26,d1:16}, URU:{n:"Uruguay",f:"🇺🇾",g:3.0,pg:4.65,pa:2.38,cs:.40,cp:.18,d1:15},
+ CRO:{n:"Croatia",f:"🇭🇷",g:3.0,pg:4.75,pa:3.08,cs:.35,cp:.22,d1:17}, MOR:{n:"Morocco",f:"🇲🇦",g:3.0,pg:4.21,pa:2.45,cs:.35,cp:.22,d1:13},
+ USA:{n:"USA",f:"🇺🇸",g:3.0,pg:4.10,pa:2.54,cs:.38,cp:.20,d1:12}, AUT:{n:"Austria",f:"🇦🇹",g:3.0,pg:4.20,pa:2.62,cs:.35,cp:.22,d1:16},
+ CAN:{n:"Canada",f:"🇨🇦",g:3.0,pg:3.96,pa:2.41,cs:.32,cp:.24,d1:12}, ECU:{n:"Ecuador",f:"🇪🇨",g:3.0,pg:3.74,pa:2.26,cs:.30,cp:.24,d1:14},
+ JPN:{n:"Japan",f:"🇯🇵",g:3.0,pg:3.75,pa:2.25,cs:.32,cp:.24,d1:14}, SEN:{n:"Senegal",f:"🇸🇳",g:3.0,pg:3.64,pa:2.02,cs:.28,cp:.26,d1:16},
+ SCO:{n:"Scotland",f:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",g:3.0,pg:3.71,pa:1.84,cs:.25,cp:.28,d1:13}, EGY:{n:"Egypt",f:"🇪🇬",g:3.0,pg:3.67,pa:2.30,cs:.30,cp:.26,d1:15},
+ TUR:{n:"Türkiye",f:"🇹🇷",g:3.0,pg:3.34,pa:2.13,cs:.32,cp:.24,d1:13}, ALG:{n:"Algeria",f:"🇩🇿",g:3.0,pg:3.46,pa:2.13,cs:.28,cp:.26,d1:16},
+ KOR:{n:"South Korea",f:"🇰🇷",g:3.0,pg:3.18,pa:1.94,cs:.30,cp:.26,d1:11}, PAR:{n:"Paraguay",f:"🇵🇾",g:3.0,pg:2.76,pa:1.46,cs:.32,cp:.24,d1:12},
+ NZL:{n:"New Zealand",f:"🇳🇿",g:3.0,pg:2.20,pa:1.43,cs:.18,cp:.34,d1:15},
+ SWE:{n:"Sweden",f:"🇸🇪",g:3.0,pg:2.95,pa:1.78,cs:.22,cp:.30,d1:15}
+};
+/* Player layer: [name, team, pos, price, estPrice?, own% (null=unknown), goalShare, assistShare, microPts/match, startProb] */
+const RAW = [
+// ---- GOALKEEPERS ----
+["Unai Simón","ESP","GK",5.0,0,6.9,0,.00,.5,.95],
+["Bart Verbruggen","NED","GK",4.7,0,3.6,0,.00,.8,.95],
+["José Rangel","MEX","GK",3.9,0,3.8,0,.00,1.0,.25], /* OUT for MD1 per injury report — Malagón starts */
+["Camilo Vargas","COL","GK",4.3,0,4.4,0,.00,1.1,.95],
+["Matt Freese","USA","GK",4.2,0,0.5,0,.00,1.2,.9],
+["Mike Maignan","FRA","GK",5.0,1,null,0,.00,.6,.95],
+["Emiliano Martínez","ARG","GK",5.0,1,null,0,.00,.6,.95],
+["Jordan Pickford","ENG","GK",4.8,0,null,0,.00,.6,.95],
+// ---- DEFENDERS ----
+["Joshua Kimmich","GER","DEF",5.5,0,27.8,.04,.10,.8,.95],
+["Nathaniel Brown","GER","DEF",4.7,0,0.3,.02,.06,.6,.35],
+["Nicolás Tagliafico","ARG","DEF",4.3,0,1.0,.015,.04,.5,.85],
+["Thomas Meunier","BEL","DEF",4.8,0,0.7,.02,.06,.6,.85],
+["Antonee Robinson","USA","DEF",5.0,0,2.8,.03,.08,.7,.9],
+["Douglas Santos","BRA","DEF",4.3,0,0.1,.015,.05,.6,.8],
+["Marc Cucurella","ESP","DEF",5.1,0,22.4,.015,.05,.6,.9],
+["Nico Schlotterbeck","GER","DEF",5.3,0,3.8,.02,.03,.5,.85],
+["Jonathan Tah","GER","DEF",5.3,0,4.7,.02,.01,.4,.9],
+["Sergiño Dest","USA","DEF",4.3,0,1.5,.02,.05,.6,.75],
+["Timothy Castagne","BEL","DEF",4.7,0,0.3,.015,.05,.5,.85],
+["Lisandro Martínez","ARG","DEF",4.6,0,2.2,.01,.02,.4,.85],
+["Nicolás Otamendi","ARG","DEF",4.4,0,2.0,.015,.01,.4,.45],
+["Nahuel Molina","ARG","DEF",4.4,0,3.7,.015,.04,.5,.8],
+["Ezri Konsa","ENG","DEF",4.8,0,1.1,.01,.01,.4,.8],
+["Reece James","ENG","DEF",5.2,0,4.2,.02,.07,.7,.8],
+["Nico O'Reilly","ENG","DEF",4.7,1,null,.02,.07,.7,.85],
+["Ricardo Rodríguez","SUI","DEF",4.5,0,2.1,.02,.05,.5,.85],
+["Jorge Sánchez","MEX","DEF",4.0,0,0.8,.015,.04,.5,.85],
+["Brandon Mechele","BEL","DEF",3.9,0,0.1,.015,.01,.35,.75],
+["Maxim De Cuyper","BEL","DEF",4.7,0,3.5,.025,.07,.7,.30],
+["Pedro Porro","ESP","DEF",5.5,0,8.5,.015,.05,.6,.75],
+["Pau Cubarsí","ESP","DEF",5.0,0,5.9,.01,.02,.4,.85],
+["Nico Elvedi","SUI","DEF",4.3,0,2.1,.015,.01,.35,.8],
+["Manuel Akanji","SUI","DEF",5.0,0,4.8,.015,.02,.4,.9],
+["Micky van de Ven","NED","DEF",5.1,0,4.7,.015,.01,.4,.9],
+["Danilo","BRA","DEF",4.3,0,0.2,.01,.02,.4,.75],
+["Gonçalo Inácio","POR","DEF",4.6,0,1.1,.02,.02,.4,.75],
+["Lee Tae-Seok","KOR","DEF",3.7,0,0.0,.01,.02,.4,.8],
+["Nathan Ngoy","BEL","DEF",3.7,0,0.1,.01,.01,.35,.25],
+["Achraf Hakimi","MOR","DEF",6.0,1,null,.06,.10,.8,.95],
+// ---- MIDFIELDERS ----
+["Raphinha","BRA","MID",8.2,0,21.4,.13,.14,1.0,.95],
+["Bruno Fernandes","POR","MID",8.5,0,48.8,.14,.16,1.2,.95],
+["Kevin De Bruyne","BEL","MID",7.5,0,5.3,.11,.20,1.3,.85],
+["Hakan Çalhanoğlu","TUR","MID",7.1,0,3.2,.20,.18,1.1,.95],
+["Sadio Mané","SEN","MID",7.6,0,2.0,.22,.16,.8,.9],
+["James Rodríguez","COL","MID",6.5,0,4.3,.12,.22,1.2,.9],
+["Florian Wirtz","GER","MID",7.5,0,22.3,.12,.16,1.1,.9],
+["Désiré Doué","FRA","MID",7.5,0,3.3,.08,.12,.9,.8],
+["Álex Baena","ESP","MID",6.0,0,0.2,.05,.10,.9,.7],
+["Jamal Musiala","GER","MID",8.0,0,12.2,.10,.10,.9,.85],
+["Jeremy Doku","BEL","MID",7.5,0,11.6,.09,.12,1.0,.85],
+["Leandro Trossard","BEL","MID",6.6,0,2.0,.09,.12,.9,.85],
+["Charles De Ketelaere","BEL","MID",5.6,0,0.5,.07,.10,.8,.40],
+["Ismael Saibari","MOR","MID",6.8,0,0.4,.10,.10,.8,.85],
+["Leroy Sané","GER","MID",7.4,0,0.9,.07,.08,.8,.6],
+["Fabian Rieder","SUI","MID",6.2,0,0.1,.08,.12,.9,.85],
+["Bilal El Khannouss","MOR","MID",6.2,0,0.1,.10,.12,.9,.85],
+["Michel Aebischer","SUI","MID",5.9,0,0.0,.07,.10,.9,.85],
+["Lucas Paquetá","BRA","MID",6.5,0,0.5,.04,.08,.8,.7],
+["Bruno Guimarães","BRA","MID",6.8,0,1.7,.03,.06,1.0,.9],
+["Thiago Almada","ARG","MID",6.5,0,0.2,.05,.10,.9,.7],
+["Declan Rice","ENG","MID",7.0,0,6.7,.03,.06,1.0,.9],
+["Michael Olise","FRA","MID",9.5,0,23.8,.09,.14,1.0,.9],
+["Riyad Mahrez","ALG","MID",6.5,0,0.7,.16,.18,.9,.9],
+["Youri Tielemans","BEL","MID",6.1,0,1.1,.04,.08,.9,.9],
+["Luka Modrić","CRO","MID",6.2,0,2.5,.08,.14,1.1,.75],
+["Remo Freuler","SUI","MID",5.9,0,0.0,.04,.06,.8,.85],
+["Felix Nmecha","GER","MID",5.6,0,0.1,.02,.04,.6,.6],
+["Aleksandar Pavlović","GER","MID",5.5,0,0.5,.02,.04,.7,.7],
+["Takefusa Kubo","JPN","MID",7.0,0,1.0,.10,.14,.9,.9],
+["Martin Ødegaard","NOR","MID",7.7,0,4.3,.09,.16,1.1,.9],
+["Antonio Nusa","NOR","MID",6.1,0,3.1,.07,.10,.8,.85],
+["Pedri","ESP","MID",8.1,0,9.9,.04,.10,1.0,.9],
+["Christian Pulisic","USA","MID",7.0,0,5.2,.18,.14,.9,.9],
+["Ruben Vargas","SUI","MID",6.8,0,0.5,.10,.10,.8,.85],
+["Marcel Sabitzer","AUT","MID",6.8,0,2.9,.14,.12,.9,.9],
+["John McGinn","SCO","MID",6.0,0,2.3,.08,.10,.8,.9],
+["Lee Kang-in","KOR","MID",6.1,0,0.5,.18,.14,.9,.9],
+["Diego Gómez","PAR","MID",6.8,0,0.2,.12,.10,.8,.85],
+["Maxi Araujo","URU","MID",6.4,0,0.2,.08,.10,.8,.85],
+["Marcus Rashford","ENG","MID",7.5,0,2.0,.05,.08,.8,.6],
+["Elliot Anderson","ENG","MID",6.5,0,1.0,.02,.04,.7,.7],
+["Casemiro","BRA","MID",6.3,0,2.3,.02,.03,.9,.8],
+["Rodri","ESP","MID",7.5,0,1.7,.02,.04,.9,.8],
+["Tijjani Reijnders","NED","MID",6.5,0,1.7,.05,.08,.8,.85],
+["Vinícius Júnior","BRA","MID",10.0,0,14.3,.14,.12,.9,.95],
+["Ousmane Dembélé","FRA","MID",10.0,0,20.3,.13,.12,1.0,.85],
+["Rafael Leão","POR","MID",7.8,0,2.1,.08,.10,.8,.8],
+["Brahim Díaz","MOR","MID",6.4,0,1.5,.12,.12,.9,.85],
+["Scott McTominay","SCO","MID",6.5,0,null,.20,.08,.8,.95],
+["Jude Bellingham","ENG","MID",8.3,0,null,.08,.10,1.0,.9],
+["Bukayo Saka","ENG","MID",9.5,0,null,.09,.12,1.0,.85],
+["Cole Palmer","ENG","MID",8.5,1,null,.08,.12,1.0,.8], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Phil Foden","ENG","MID",8.0,1,null,.06,.10,.9,.7], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Eberechi Eze","ENG","MID",8,0,null,.05,.08,.9,.7],
+["Lamine Yamal","ESP","MID",10,0,null,.14,.16,1.1,.95],
+["Nico Williams","ESP","MID",8.5,1,null,.07,.10,.9,.8],
+["Dani Olmo","ESP","MID",7.7,0,null,.07,.10,.9,.7],
+["Mikel Merino","ESP","MID",6.2,0,null,.08,.06,.8,.8],
+["Neymar","BRA","MID",7.2,0,null,.06,.10,.9,.6],
+["Estêvão Willian","BRA","MID",7.5,1,null,.07,.08,.8,.75], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Rodrygo","BRA","MID",7.5,1,null,.06,.08,.8,.6], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Mohamed Salah","EGY","MID",10,0,null,.30,.20,1.0,.95],
+["Luis Díaz","COL","MID",8.1,0,null,.22,.14,.9,.95],
+["Xavi Simons","NED","MID",7.0,1,null,.09,.12,.9,.8], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Arda Güler","TUR","MID",7.0,1,null,.14,.16,1.0,.9],
+["Kenan Yıldız","TUR","MID",7.0,1,null,.12,.12,.9,.9], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Mohammed Kudus","GHA","MID",7.0,1,null,.20,.14,.9,.95], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Jhon Arias","COL","MID",6.5,1,null,.08,.12,.8,.85],
+["Serge Gnabry","GER","MID",7.0,1,null,.07,.08,.8,.6], /*DROPPED-FROM-OFFICIAL-POOL*/
+// ---- FORWARDS ----
+["Kylian Mbappé","FRA","FWD",10.5,0,50.9,.34,.10,1.0,.95],
+["Harry Kane","ENG","FWD",10.5,0,37.9,.35,.10,1.0,.95],
+["Erling Haaland","NOR","FWD",10.5,0,33.2,.40,.06,1.0,.95],
+["Lionel Messi","ARG","FWD",10.0,0,18.4,.25,.18,1.0,.85],
+["Cristiano Ronaldo","POR","FWD",10.0,0,13.2,.22,.06,.9,.85],
+["Mikel Oyarzabal","ESP","FWD",8.1,0,16.5,.14,.10,.8,.85],
+["Ferran Torres","ESP","FWD",7.8,0,3.0,.10,.06,.7,.6],
+["Raúl Jiménez","MEX","FWD",7.0,0,2.2,.22,.08,.8,.7], /* questionable for MD1 */
+["Kai Havertz","GER","FWD",7.8,0,8.3,.10,.08,.8,.7],
+["Memphis Depay","NED","FWD",7.4,0,1.1,.16,.12,.9,.85],
+["Cody Gakpo","NED","FWD",7.7,0,3.2,.14,.10,.8,.85],
+["Breel Embolo","SUI","FWD",7.5,0,2.2,.18,.08,.8,.9],
+["Igor Thiago","BRA","FWD",5.9,0,2.6,.06,.03,.6,.55],
+["Marko Arnautović","AUT","FWD",6.0,0,0.6,.18,.08,.7,.8],
+["Mohammed Amoura","ALG","FWD",6.2,0,0.1,.20,.10,.8,.9],
+["Federico Viñas","URU","FWD",5.9,0,0.1,.12,.04,.6,.6],
+["Luis J. Suárez","COL","FWD",5.7,0,2.6,.10,.06,.6,.6],
+["Ayase Ueda","JPN","FWD",7.0,0,0.7,.14,.06,.8,.8],
+["Nick Woltemade","GER","FWD",7.2,0,null,.16,.06,.9,.40],
+["Lautaro Martínez","ARG","FWD",8.8,0,null,.18,.06,.9,.85],
+["Julián Álvarez","ARG","FWD",8.5,1,null,.14,.08,.8,.8],
+["Álvaro Morata","ESP","FWD",7.0,1,null,.07,.04,.6,.55], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Romelu Lukaku","BEL","FWD",7.4,0,null,.18,.06,.8,.8],
+["Loïs Openda","BEL","FWD",7.0,1,null,.12,.04,.7,.65], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Marcus Thuram","FRA","FWD",7.5,1,null,.06,.06,.7,.55],
+["Hugo Ekitike","FRA","FWD",7.0,1,null,.05,.04,.6,.5], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Jean-Philippe Mateta","FRA","FWD",6.5,1,null,.05,.03,.6,.5],
+["Gonçalo Ramos","POR","FWD",7.5,0,null,.09,.04,.7,.6],
+["João Pedro","BRA","FWD",7.0,1,null,.08,.05,.7,.6], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Richarlison","BRA","FWD",7.0,1,null,.08,.03,.7,.5], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Darwin Núñez","URU","FWD",7.5,1,null,.20,.06,.8,.85],
+["Santiago Giménez","MEX","FWD",7.0,1,null,.18,.06,.7,.7],
+["Alexander Sørloth","NOR","FWD",6.8,0,null,.12,.04,.6,.6],
+["Nicolas Jackson","SEN","FWD",6.7,0,null,.14,.06,.7,.75],
+["Jonathan David","CAN","FWD",7.0,1,null,.25,.10,.8,.95],
+["Folarin Balogun","USA","FWD",6,0,null,.12,.04,.7,.7],
+["Omar Marmoush","EGY","FWD",7.8,0,null,.18,.12,.8,.9],
+["Chris Wood","NZL","FWD",6.5,0,null,.30,.06,.6,.9],
+["Andrej Kramarić","CRO","FWD",6.2,0,null,.16,.10,.8,.45],
+["Che Adams","SCO","FWD",6.0,1,null,.14,.04,.6,.8],
+["Enner Valencia","ECU","FWD",5.9,0,null,.18,.04,.7,.8],
+["Hirving Lozano","MEX","MID",6.5,1,null,.08,.08,.7,.7], /*DROPPED-FROM-OFFICIAL-POOL*/
+// ---- XI COMPLETION: GOALKEEPERS ----
+["Thibaut Courtois","BEL","GK",4.9,0,null,0,0,.7,.95],
+["Diogo Costa","POR","GK",4.9,0,null,0,0,.6,.95],
+["Alisson","BRA","GK",5.0,1,null,0,0,.6,.95],
+["Oliver Baumann","GER","GK",4.3,0,null,0,0,.7,.85],
+["Gregor Kobel","SUI","GK",4.7,0,null,0,0,.9,.85],
+["Luis Malagón","MEX","GK",4.2,1,null,0,0,1.0,.9],
+// ---- XI COMPLETION: DEFENDERS ----
+["Jules Koundé","FRA","DEF",5.4,0,null,.02,.06,.6,.9],
+["William Saliba","FRA","DEF",5.3,1,null,.015,.02,.45,.9],
+["Dayot Upamecano","FRA","DEF",5.3,0,null,.015,.02,.45,.85],
+["Theo Hernández","FRA","DEF",5,0,null,.03,.07,.7,.8],
+["Virgil van Dijk","NED","DEF",5.5,0,null,.03,.03,.5,.95],
+["Denzel Dumfries","NED","DEF",5.7,0,null,.04,.08,.7,.9],
+["Matthijs de Ligt","NED","DEF",4.8,1,null,.02,.02,.4,.7], /*DROPPED-FROM-OFFICIAL-POOL*/
+["John Stones","ENG","DEF",4.6,0,null,.015,.02,.4,.7],
+["Marc Guéhi","ENG","DEF",5.1,0,null,.015,.02,.45,.8],
+["Dean Huijsen","ESP","DEF",5.0,1,null,.015,.02,.45,.85], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Marquinhos","BRA","DEF",5.2,0,null,.02,.02,.45,.9],
+["Gabriel Magalhães","BRA","DEF",5.5,0,null,.025,.02,.45,.85],
+["Wesley","BRA","DEF",4.4,1,null,.02,.05,.6,.7], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Cristian Romero","ARG","DEF",4.8,1,null,.02,.02,.45,.9],
+["João Cancelo","POR","DEF",5.3,0,null,.025,.07,.7,.85],
+["Rúben Dias","POR","DEF",5,0,null,.015,.02,.4,.9],
+["Nuno Mendes","POR","DEF",5.8,0,null,.03,.07,.7,.9],
+["Chris Richards","USA","DEF",4.1,0,null,.015,.02,.45,.9],
+["Arthur Theate","BEL","DEF",4.5,0,null,.015,.02,.4,.85],
+["Jesús Gallardo","MEX","DEF",4.7,0,null,.015,.04,.5,.85],
+["Johan Vásquez","MEX","DEF",4.7,0,null,.015,.02,.45,.9],
+["César Montes","MEX","DEF",4.7,0,null,.02,.02,.45,.9],
+// ---- XI COMPLETION: MIDFIELDERS ----
+["Aurélien Tchouaméni","FRA","MID",6.5,0,null,.02,.04,.9,.9],
+["Adrien Rabiot","FRA","MID",6.4,0,null,.04,.04,.8,.6],
+["Kingsley Coman","FRA","MID",7.0,1,null,.04,.06,.7,.5], /*DROPPED-FROM-OFFICIAL-POOL*/
+["Frenkie de Jong","NED","MID",7,0,null,.02,.06,.9,.9],
+["Ryan Gravenberch","NED","MID",6.1,0,null,.03,.05,.9,.7],
+["Donyell Malen","NED","MID",6.5,1,null,.09,.06,.7,.5],
+["Granit Xhaka","SUI","MID",6.2,0,null,.05,.10,1.0,.95],
+["Dan Ndoye","SUI","MID",6.5,1,null,.10,.10,.8,.85],
+["Martín Zubimendi","ESP","MID",6.1,0,null,.02,.04,.9,.8],
+["Matheus Cunha","BRA","MID",7.0,1,null,.06,.06,.8,.6],
+["Enzo Fernández","ARG","MID",6.5,1,null,.04,.08,1.0,.9],
+["Rodrigo De Paul","ARG","MID",5.9,0,null,.03,.06,.9,.85],
+["Alexis Mac Allister","ARG","MID",6.6,0,null,.05,.08,1.0,.85],
+["Vitinha","POR","MID",6.4,0,null,.03,.07,1.0,.9],
+["João Neves","POR","MID",6.5,1,null,.04,.06,1.0,.85],
+["Pedro Neto","POR","MID",6.4,0,null,.06,.08,.8,.6],
+["Morgan Rogers","ENG","MID",7.2,0,null,.06,.08,.9,.75],
+["Weston McKennie","USA","MID",6.1,0,null,.06,.06,.8,.85],
+["Tyler Adams","USA","MID",5.5,1,null,.02,.03,.9,.85],
+["Tim Weah","USA","MID",5.8,0,null,.07,.06,.7,.8],
+["Edson Álvarez","MEX","MID",6.0,1,null,.04,.04,.9,.9],
+["Gilberto Mora","MEX","MID",4.5,0,null,.10,.12,.9,.50],
+["Alexis Vega","MEX","MID",6.0,1,null,.10,.10,.8,.85],
+["Amadou Onana","BEL","MID",5.9,0,null,.03,.03,.9,.8],
+["Tim Ream","USA","DEF",3.9,0,null,.01,.02,.4,.7],
+["Ricardo Pepi","USA","FWD",5.9,0,null,.10,.04,.6,.5],
+// ---- v1.2 ADDITIONS (researched 10 Jun 2026: nations + Golden Boot odds) ----
+["Alexander Isak","SWE","FWD",8.0,0,null,.34,.08,.8,.85],
+["Viktor Gyökeres","SWE","FWD",7.8,0,null,.42,.06,.9,.9],
+["Rayan Cherki","FRA","MID",8.0,0,null,.07,.12,.9,.55],
+["Bradley Barcola","FRA","MID",8.0,0,null,.08,.10,.8,.55],
+["Ollie Watkins","ENG","FWD",7.9,0,null,.10,.06,.7,.45],
+["Bernardo Silva","POR","MID",7.8,0,null,.07,.14,1.0,.85]
+];
+/* Golden Boot odds (American) for display, where on the DraftKings board */
+const GB = {"Kylian Mbappé":600,"Harry Kane":700,"Lionel Messi":1200,"Erling Haaland":1400,"Lamine Yamal":1800,
+"Lautaro Martínez":2000,"Cristiano Ronaldo":2000,"Ousmane Dembélé":2000,"Nick Woltemade":2000,"Álvaro Morata":2500,
+"Vinícius Júnior":2500,"Romelu Lukaku":3000,"Julián Álvarez":3000,"Ferran Torres":3000,"Raphinha":3000,
+"Mikel Oyarzabal":3000,"Richarlison":3500,"João Pedro":3500,"Mikel Merino":3500,"Cody Gakpo":4000,"Bukayo Saka":4000,
+"Neymar":4000,"Jean-Philippe Mateta":5000,"Jude Bellingham":5000,"Cole Palmer":5000,"Gonçalo Ramos":5000,
+"Florian Wirtz":5000,"Marcus Thuram":5000,"Enner Valencia":5000,"Hugo Ekitike":5000,"Bruno Fernandes":5000,
+"Luis Díaz":5000,"Estêvão Willian":5000,"Désiré Doué":5000,"Mohamed Salah":5000,"Kai Havertz":5000,"Dani Olmo":5000,
+"Morgan Rogers":6500,"Santiago Giménez":6500,"Darwin Núñez":6500,"Eberechi Eze":6500,"Loïs Openda":6500,
+"Serge Gnabry":6500,"Phil Foden":6500,"Jamal Musiala":6500,"Leandro Trossard":6500,"Marcus Rashford":6500,
+"Nico Williams":6500,"Rodrygo":6500,"Matheus Cunha":6500,"Alexander Sørloth":6500,"Kingsley Coman":8000,
+"Folarin Balogun":8000,"Kevin De Bruyne":8000,"Anthony Gordon":8000,"Rafael Leão":8000,"Jeremy Doku":8000,
+"Sadio Mané":8000,"Leroy Sané":8000,"Jhon Durán":8000,"Raúl Jiménez":8000,"Donyell Malen":10000,"Omar Marmoush":10000,
+"Arda Güler":10000,"Mohammed Kudus":10000,"Xavi Simons":10000,"Nicolas Jackson":10000,"Jonathan David":10000,
+"Christian Pulisic":10000,"Kenan Yıldız":10000,"Pedro Neto":10000,"Haji Wright":10000,"Ricardo Pepi":10000,
+"Scott McTominay":10000,"Breel Embolo":12000,"James Rodríguez":12000,"Ismaila Sarr":15000,"Hamza Igamane":15000,
+"Noa Lang":15000,"Hirving Lozano":15000,"Lee Kang-in":15000,"Mehdi Taremi":15000,"Enzo Fernández":15000,
+"Jørgen Strand Larsen":15000,"Riyad Mahrez":15000,"Brahim Díaz":15000,"Andrej Kramarić":15000,"Jhon Arias":15000,
+"Pedri":20000,"Che Adams":20000,"Chris Wood":20000,"Oscar Bobb":20000,"Cyle Larin":20000,"Martin Ødegaard":20000,
+"Daizen Maeda":20000,"Takumi Minamino":20000,"Giovanni Reyna":25000,"Julio Enciso":25000,"Achraf Hakimi":25000,"Alexander Isak":6500,"Viktor Gyökeres":8000,"Ollie Watkins":6500,"Bernardo Silva":8000,"Rayan Cherki":10000,"Bradley Barcola":8000};
+
+TEAMS.GHA={n:"Ghana",f:"🇬🇭",g:3.0,pg:2.87,pa:1.85,cs:.22,cp:.30,d1:17};
+
+/* ===== SCOUTING NOTES (v1.3) — verified for top tier, model-derived otherwise ===== */
+const NOTES = {
+"Unai Simón":{t:"Spain's #1 keeper behind the tournament's best defense (~62% CS/match). Premium clean-sheet & save points at $5.0.",v:true},
+"Bart Verbruggen":{t:"Netherlands #1 keeper — solid CS+save value at $4.7.",v:true},
+"José Rangel":{t:"Model read: goalkeeper for Mexico. Clean-sheet/save value tied to Mexico's ~42% per-match CS odds. ⚠️ Rotation/start risk — start prob 0.25. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Camilo Vargas":{t:"Model read: goalkeeper for Colombia. Clean-sheet/save value tied to Colombia's ~38% per-match CS odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Matt Freese":{t:"Model read: goalkeeper for USA. Clean-sheet/save value tied to USA's ~38% per-match CS odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Mike Maignan":{t:"Model read: goalkeeper for France. Clean-sheet/save value tied to France's ~48% per-match CS odds. Price is estimated — verify before locking.",v:false},
+"Emiliano Martínez":{t:"Argentina's #1 keeper and shoot-out specialist behind a strong back line. Solid CS+save floor; price dropped to $4.6.",v:true},
+"Jordan Pickford":{t:"England's #1 keeper behind a strong defense (~58% CS/match). Reliable clean-sheet & save floor at $4.8.",v:true},
+"Joshua Kimmich":{t:"Germany's corner & free-kick machine (highest dead-ball volume of any European mid in qualifying). Premium assist source from defense — rare CS+creation combo at $5.5.",v:true},
+"Nathaniel Brown":{t:"⚠️ Germany's confirmed LB is David Raum (not in model). Brown is backup cover. Start prob cut to 0.35.",v:true},
+"Nicolás Tagliafico":{t:"Argentina full-back on a strong defense — clean-sheet machine at just $4.3 (differential, low ownership).",v:true},
+"Thomas Meunier":{t:"Belgium full-back with attacking license. Clean-sheet + assist value, modest price.",v:true},
+"Antonee Robinson":{t:"USA attacking left-back — high assist share for a defender plus host-nation CS upside. Value at $5.0.",v:true},
+"Douglas Santos":{t:"Model read: clean-sheet defender for Brazil. CS upside from Brazil's ~50% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Marc Cucurella":{t:"Spain clean-sheet defender on the tournament's best back line (~62% CS/match). Gets forward for occasional assists. Elite value at $5.1.",v:true},
+"Nico Schlotterbeck":{t:"Germany center-back — clean-sheet value with occasional set-piece goal threat.",v:true},
+"Jonathan Tah":{t:"Germany center-back — clean-sheet floor, low attacking output.",v:true},
+"Sergiño Dest":{t:"Confirmed starter (winger-hybrid RB) but recently returned from a hamstring injury. Start prob trimmed to 0.75.",v:false},
+"Timothy Castagne":{t:"Belgium full-back — steady clean-sheet value at $4.7 with occasional assists.",v:true},
+"Lisandro Martínez":{t:"Model read: clean-sheet defender for Argentina. CS upside from Argentina's ~55% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Nicolás Otamendi":{t:"⚠️ Lisandro Martínez is Scaloni's preferred CB partner to Romero. Otamendi is experienced bench cover. Start prob cut to 0.45.",v:false},
+"Nahuel Molina":{t:"Model read: clean-sheet defender for Argentina. CS upside from Argentina's ~55% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Ezri Konsa":{t:"Model read: clean-sheet defender for England. CS upside from England's ~58% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Reece James":{t:"England attacking full-back with set-piece involvement — good assist share for a defender, but injury history means real rotation/minutes risk (start prob 0.8).",v:true},
+"Nico O'Reilly":{t:"England attacking full-back; emerged into the XI. Assist + CS upside, though price is estimated — verify before locking.",v:true},
+"Ricardo Rodríguez":{t:"Model read: clean-sheet defender for Switzerland. CS upside from Switzerland's ~45% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Jorge Sánchez":{t:"Model read: clean-sheet defender for Mexico. CS upside from Mexico's ~42% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Brandon Mechele":{t:"Model read: clean-sheet defender for Belgium. CS upside from Belgium's ~50% shutout odds. Some rotation risk (start prob 0.75). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Maxim De Cuyper":{t:"⚠️ Squad depth, not in Belgium's predicted starting back four (Meunier/Castagne full-backs, Mechele/Theate CBs). Start prob cut to 0.30.",v:true},
+"Pedro Porro":{t:"Model read: clean-sheet defender for Spain. CS upside from Spain's ~62% shutout odds. Some rotation risk (start prob 0.75).",v:false},
+"Pau Cubarsí":{t:"Spain young center-back on the best defense in the field — pure clean-sheet value at $5.0.",v:true},
+"Nico Elvedi":{t:"Model read: clean-sheet defender for Switzerland. CS upside from Switzerland's ~45% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Manuel Akanji":{t:"Model read: clean-sheet defender for Switzerland. CS upside from Switzerland's ~45% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Micky van de Ven":{t:"Model read: clean-sheet defender for Netherlands. CS upside from Netherlands's ~45% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Danilo":{t:"Model read: clean-sheet defender for Brazil. CS upside from Brazil's ~50% shutout odds. Some rotation risk (start prob 0.75). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Gonçalo Inácio":{t:"Model read: clean-sheet defender for Portugal. CS upside from Portugal's ~50% shutout odds. Some rotation risk (start prob 0.75). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Lee Tae-Seok":{t:"Model read: clean-sheet defender for South Korea. CS upside from South Korea's ~30% shutout odds. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Nathan Ngoy":{t:"⚠️ Belgium squad depth only, not in predicted starting XI. Start prob cut to 0.25.",v:false},
+"Achraf Hakimi":{t:"Morocco's attacking right-back and one of the best in the world going forward — top defender goal+assist share, plus CS upside. Premium at $6.0.",v:true},
+"Raphinha":{t:"Brazil's primary penalty taker (shares with Paquetá) and direct free-kick threat. Top Brazilian set-piece asset for both goals and assists.",v:true},
+"Bruno Fernandes":{t:"Portugal's highest-volume delivery man in Europe (42 qualifying deliveries) and shares penalties with Ronaldo. Premium captaincy-grade assist+goal floor.",v:true},
+"Kevin De Bruyne":{t:"Belgium's free-kick taker, corner taker and chance-creation king (model's highest micro-bonus rate, 1.3/match). Slight rotation/age management but the assist engine.",v:true},
+"Hakan Çalhanoğlu":{t:"Türkiye's penalty & free-kick taker and metronome — high combined goal+assist share makes him the model's standout value mid.",v:true},
+"Sadio Mané":{t:"Senegal's talisman and primary attacking outlet — high goal & assist share. Reliable starter, focal point of everything good.",v:true},
+"James Rodríguez":{t:"Colombia's penalty, corner & free-kick taker — the entire dead-ball repertoire runs through him. Huge assist share at $6.5 makes him a model standout value.",v:true},
+"Florian Wirtz":{t:"Germany's secondary penalty option and a free-kick taker. High creation share; nominal rotation risk but generally starts.",v:true},
+"Désiré Doué":{t:"France forward fighting for minutes in a deep attack (start prob 0.8). Note: not the Ivory Coast 'Doué' — this is the PSG one. Good talent, real rotation risk.",v:true},
+"Álex Baena":{t:"Model read: deeper-lying midfielder for Spain. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.7). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Jamal Musiala":{t:"Germany's dribbling threat — good goal+assist share but shares minutes (start prob 0.85). Not on set pieces.",v:true},
+"Jeremy Doku":{t:"Model read: creative midfielder for Belgium. Primary creator role (high assist share). Bonus CS point likely vs weaker group foes.",v:false},
+"Leandro Trossard":{t:"Belgium forward/winger, in-form and versatile. Solid goal+assist share at a friendly $6.6.",v:true},
+"Charles De Ketelaere":{t:"⚠️ Belgium's preferred attacking trio is Trossard/Doku/Lukaku. CDK is a rotation/super-sub option. Start prob cut to 0.40.",v:false},
+"Ismael Saibari":{t:"Model read: deeper-lying midfielder for Morocco. Carries a real goal share. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Leroy Sané":{t:"Model read: deeper-lying midfielder for Germany. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.6. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Fabian Rieder":{t:"Switzerland mid with surprisingly high creation share at $6.2 — a low-owned differential the model likes.",v:true},
+"Bilal El Khannouss":{t:"Model read: creative midfielder for Morocco. Carries a real goal share. Primary creator role (high assist share). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Michel Aebischer":{t:"Model read: deeper-lying midfielder for Switzerland. Bonus CS point likely vs weaker group foes. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Lucas Paquetá":{t:"Brazil's secondary penalty taker (shares with Raphinha). Rotation risk in a deep midfield.",v:true},
+"Bruno Guimarães":{t:"Model read: deeper-lying midfielder for Brazil. Bonus CS point likely vs weaker group foes. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Thiago Almada":{t:"Model read: deeper-lying midfielder for Argentina. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.7). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Declan Rice":{t:"Model read: deeper-lying midfielder for England. Bonus CS point likely vs weaker group foes.",v:false},
+"Michael Olise":{t:"France's in-form winger and a likely starter (start prob 0.9) — the most nailed-on of France's rotating forwards. Good assist share, secondary set-piece role.",v:true},
+"Riyad Mahrez":{t:"Algeria's penalty, corner & free-kick taker — the whole attack runs through him. Big combined share at $6.5, strong value but Algeria's group output caps the ceiling.",v:true},
+"Youri Tielemans":{t:"Belgium secondary corner taker and steady mid — modest output, decent floor.",v:true},
+"Luka Modrić":{t:"40yo captain; Croatia's free-kick taker and creative hub. Expected to start but Dalic managing minutes carefully at his age. Start prob trimmed to 0.75.",v:true},
+"Remo Freuler":{t:"Model read: deeper-lying midfielder for Switzerland. Bonus CS point likely vs weaker group foes. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Felix Nmecha":{t:"Model read: deeper-lying midfielder for Germany. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.6. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Aleksandar Pavlović":{t:"Model read: deeper-lying midfielder for Germany. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.7). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Takefusa Kubo":{t:"Japan's corner & free-kick taker and main creative threat. Good goal+assist share at $7.0.",v:true},
+"Martin Ødegaard":{t:"Norway captain and chief creator — high assist share, set-piece involvement. The supply line to Haaland.",v:true},
+"Antonio Nusa":{t:"Model read: deeper-lying midfielder for Norway. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Pedri":{t:"Model read: deeper-lying midfielder for Spain. Bonus CS point likely vs weaker group foes.",v:false},
+"Christian Pulisic":{t:"Model read: goal-scoring midfielder for USA. Carries a real goal share. Primary creator role (high assist share).",v:false},
+"Ruben Vargas":{t:"Switzerland attacking mid/winger in good form. Decent goal+assist share at $6.8.",v:true},
+"Marcel Sabitzer":{t:"Austria's free-kick & corner taker and main attacking mid — leads the line for goals and assists. Strong value at $6.8.",v:true},
+"John McGinn":{t:"Model read: deeper-lying midfielder for Scotland. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Lee Kang-in":{t:"South Korea's creative hub with high goal+assist share. Son takes penalties/free-kicks, but Lee is the open-play creator. Value at $6.1.",v:true},
+"Diego Gómez":{t:"Model read: goal-scoring midfielder for Paraguay. Carries a real goal share. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Maxi Araujo":{t:"Model read: deeper-lying midfielder for Uruguay. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Marcus Rashford":{t:"Model read: deeper-lying midfielder for England. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.6. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Elliot Anderson":{t:"Model read: deeper-lying midfielder for England. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.7). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Casemiro":{t:"Model read: deeper-lying midfielder for Brazil. Bonus CS point likely vs weaker group foes. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Rodri":{t:"Model read: deeper-lying midfielder for Spain. Bonus CS point likely vs weaker group foes. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Tijjani Reijnders":{t:"Model read: deeper-lying midfielder for Netherlands. Bonus CS point likely vs weaker group foes. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Vinícius Júnior":{t:"Brazil's left-wing focal point. Not on penalties (Raphinha/Paquetá), but elite goal+assist share. Priced at the $10 ceiling.",v:true},
+"Ousmane Dembélé":{t:"France forward, Ballon d'Or winner — elite talent but shares minutes in a stacked attack (start prob 0.85). Not on penalties.",v:true},
+"Rafael Leão":{t:"Model read: deeper-lying midfielder for Portugal. Bonus CS point likely vs weaker group foes. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Brahim Díaz":{t:"Model read: goal-scoring midfielder for Morocco. Carries a real goal share. Primary creator role (high assist share). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Scott McTominay":{t:"Model read: goal-scoring midfielder for Scotland. Carries a real goal share.",v:false},
+"Jude Bellingham":{t:"Model read: deeper-lying midfielder for England. Bonus CS point likely vs weaker group foes.",v:false},
+"Bukayo Saka":{t:"Model read: creative midfielder for England. Primary creator role (high assist share). Bonus CS point likely vs weaker group foes.",v:false},
+"Cole Palmer":{t:"Model read: creative midfielder for England. Primary creator role (high assist share). Bonus CS point likely vs weaker group foes. Price is estimated — verify before locking.",v:false},
+"Phil Foden":{t:"Model read: deeper-lying midfielder for England. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.7). Price is estimated — verify before locking.",v:false},
+"Eberechi Eze":{t:"Model read: deeper-lying midfielder for England. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.7).",v:false},
+"Lamine Yamal":{t:"⚠️ Minutes-managed after a hamstring tear: Barça advised ~15 min vs Cape Verde (MD1), 45–60 vs Saudi, possible start vs Uruguay. Start prob lowered to reflect a likely cameo on MD1. Backup penalty option behind Oyarzabal.",v:true},
+"Nico Williams":{t:"Model read: deeper-lying midfielder for Spain. Bonus CS point likely vs weaker group foes. Price is estimated — verify before locking.",v:false},
+"Dani Olmo":{t:"Model read: deeper-lying midfielder for Spain. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.7).",v:false},
+"Mikel Merino":{t:"Model read: deeper-lying midfielder for Spain. Bonus CS point likely vs weaker group foes.",v:false},
+"Neymar":{t:"⚠️ In Brazil's 26 despite a grade-two calf injury; penalty taker ONLY if fit and on the pitch. Start prob 0.6 reflects real doubt — high risk.",v:true},
+"Estêvão Willian":{t:"Model read: deeper-lying midfielder for Brazil. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.75). Price is estimated — verify before locking.",v:false},
+"Rodrygo":{t:"Model read: deeper-lying midfielder for Brazil. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.6. Price is estimated — verify before locking.",v:false},
+"Mohamed Salah":{t:"⚠️ Egypt's sole penalty taker and attacking focal point, but carrying a hamstring injury — echoes 2018 when he missed the opener. High risk/reward; confirm fitness before MD1 (vs Belgium).",v:true},
+"Luis Díaz":{t:"Colombia's secondary penalty option and a high-volume scorer/creator. Strong goal share; starts every game.",v:true},
+"Xavi Simons":{t:"Model read: creative midfielder for Netherlands. Primary creator role (high assist share). Bonus CS point likely vs weaker group foes. Price is estimated — verify before locking.",v:false},
+"Arda Güler":{t:"Model read: goal-scoring midfielder for Türkiye. Carries a real goal share. Primary creator role (high assist share). Price is estimated — verify before locking.",v:false},
+"Kenan Yıldız":{t:"Model read: goal-scoring midfielder for Türkiye. Carries a real goal share. Primary creator role (high assist share). Price is estimated — verify before locking.",v:false},
+"Mohammed Kudus":{t:"Model read: goal-scoring midfielder for Ghana. Carries a real goal share. Primary creator role (high assist share). Price is estimated — verify before locking.",v:false},
+"Jhon Arias":{t:"Model read: creative midfielder for Colombia. Primary creator role (high assist share). Price is estimated — verify before locking.",v:false},
+"Serge Gnabry":{t:"Model read: deeper-lying midfielder for Germany. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.6. Price is estimated — verify before locking.",v:false},
+"Kylian Mbappé":{t:"France captain & first-choice penalty taker. Carrying a left-knee issue that disrupted his spring — fit but monitor pre-MD1. The model's engine room of Les Bleus' attack.",v:true},
+"Harry Kane":{t:"England's penalty taker and the most prolific spot-kick scorer in the field. Nailed-on starter, drops deep to create as well as finish.",v:true},
+"Erling Haaland":{t:"Norway's penalty taker, highest conversion rate in the field (~92%). Takes ~40% of Norway's goals — the model's most concentrated goal share. First World Cup.",v:true},
+"Lionel Messi":{t:"Argentina's free-kick taker and first-choice penalty option when on the pitch. Likely managed minutes at 38, but elite output when playing.",v:true},
+"Cristiano Ronaldo":{t:"Portugal's primary penalty taker (shares designation with Bruno) in his final World Cup. High goal share, though age means slight rotation risk.",v:true},
+"Mikel Oyarzabal":{t:"Spain's penalty taker — edges Yamal for spot-kicks. Reliable starter and finisher on a high-output team; strong at $8.1.",v:true},
+"Ferran Torres":{t:"Model read: forward for Spain. Takes ~10% of Spain's goals in the model. ⚠️ Rotation/start risk — start prob 0.6. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Raúl Jiménez":{t:"Model read: focal striker for Mexico. Takes ~22% of Mexico's goals in the model. Some rotation risk (start prob 0.7). Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Kai Havertz":{t:"Germany's first-choice penalty taker (3 qualifying pen goals). Versatile #9 — goal share + spot-kicks at $7.8.",v:true},
+"Memphis Depay":{t:"Netherlands penalty taker and set-piece master. High goal+assist share; the Dutch focal point.",v:true},
+"Cody Gakpo":{t:"Netherlands secondary penalty option and starter — good goal share at $7.7.",v:true},
+"Breel Embolo":{t:"Switzerland's starting striker and secondary penalty option (took one for Jordan). In good scoring form; high goal share for the price.",v:true},
+"Igor Thiago":{t:"Model read: forward for Brazil. Takes ~6% of Brazil's goals in the model. ⚠️ Rotation/start risk — start prob 0.55. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Marko Arnautović":{t:"Austria's penalty taker and veteran focal point — high goal share at a cheap $6.0.",v:true},
+"Mohammed Amoura":{t:"Model read: focal striker for Algeria. Takes ~20% of Algeria's goals in the model. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Federico Viñas":{t:"Model read: forward for Uruguay. Takes ~12% of Uruguay's goals in the model. ⚠️ Rotation/start risk — start prob 0.6. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Luis J. Suárez":{t:"Model read: forward for Colombia. Takes ~10% of Colombia's goals in the model. ⚠️ Rotation/start risk — start prob 0.6. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Ayase Ueda":{t:"Model read: forward for Japan. Takes ~14% of Japan's goals in the model. Low-owned differential (+2 scouting-bonus eligible).",v:false},
+"Nick Woltemade":{t:"⚠️ Third in an open three-way race for Germany's lone-striker spot \u2014 Havertz is preferred when fit and Undav (19 Bundesliga goals) also pushes. Was top scorer in qualifying (4 goals), but likely an impact sub/rotation option, not a nailed starter. Start prob cut to 0.40.",v:true},
+"Lautaro Martínez":{t:"Model read: focal striker for Argentina. Takes ~18% of Argentina's goals in the model.",v:false},
+"Julián Álvarez":{t:"Model read: forward for Argentina. Takes ~14% of Argentina's goals in the model. Price is estimated — verify before locking.",v:false},
+"Álvaro Morata":{t:"Model read: forward for Spain. Takes ~7% of Spain's goals in the model. ⚠️ Rotation/start risk — start prob 0.55. Price is estimated — verify before locking.",v:false},
+"Romelu Lukaku":{t:"Belgium's backup penalty taker and main #9 — strong goal share at $7.4.",v:true},
+"Loïs Openda":{t:"Model read: forward for Belgium. Takes ~12% of Belgium's goals in the model. Some rotation risk (start prob 0.65). Price is estimated — verify before locking.",v:false},
+"Marcus Thuram":{t:"Model read: forward for France. Takes ~6% of France's goals in the model. ⚠️ Rotation/start risk — start prob 0.55. Price is estimated — verify before locking.",v:false},
+"Hugo Ekitike":{t:"Model read: forward for France. Takes ~5% of France's goals in the model. ⚠️ Rotation/start risk — start prob 0.5. Price is estimated — verify before locking.",v:false},
+"Jean-Philippe Mateta":{t:"Model read: forward for France. Takes ~5% of France's goals in the model. ⚠️ Rotation/start risk — start prob 0.5. Price is estimated — verify before locking.",v:false},
+"Gonçalo Ramos":{t:"Model read: forward for Portugal. Takes ~9% of Portugal's goals in the model. ⚠️ Rotation/start risk — start prob 0.6.",v:false},
+"João Pedro":{t:"Model read: forward for Brazil. Takes ~8% of Brazil's goals in the model. ⚠️ Rotation/start risk — start prob 0.6. Price is estimated — verify before locking.",v:false},
+"Richarlison":{t:"Model read: forward for Brazil. Takes ~8% of Brazil's goals in the model. ⚠️ Rotation/start risk — start prob 0.5. Price is estimated — verify before locking.",v:false},
+"Darwin Núñez":{t:"Model read: focal striker for Uruguay. Takes ~20% of Uruguay's goals in the model. Price is estimated — verify before locking.",v:false},
+"Santiago Giménez":{t:"Model read: focal striker for Mexico. Takes ~18% of Mexico's goals in the model. Some rotation risk (start prob 0.7). Price is estimated — verify before locking.",v:false},
+"Alexander Sørloth":{t:"Model read: forward for Norway. Takes ~12% of Norway's goals in the model. ⚠️ Rotation/start risk — start prob 0.6.",v:false},
+"Nicolas Jackson":{t:"Model read: forward for Senegal. Takes ~14% of Senegal's goals in the model. Some rotation risk (start prob 0.75).",v:false},
+"Jonathan David":{t:"Model read: focal striker for Canada. Takes ~25% of Canada's goals in the model. Price is estimated — verify before locking.",v:false},
+"Folarin Balogun":{t:"Model read: forward for USA. Takes ~12% of USA's goals in the model. Some rotation risk (start prob 0.7).",v:false},
+"Omar Marmoush":{t:"Model read: focal striker for Egypt. Takes ~18% of Egypt's goals in the model.",v:false},
+"Chris Wood":{t:"Model read: focal striker for New Zealand. Takes ~30% of New Zealand's goals in the model.",v:false},
+"Andrej Kramarić":{t:"⚠️ Ante Budimir is ahead in Croatia's predicted starting XI as the target striker. Kramarić likely an impact sub. Start prob cut to 0.45.",v:false},
+"Che Adams":{t:"Model read: forward for Scotland. Takes ~14% of Scotland's goals in the model. Price is estimated — verify before locking.",v:false},
+"Enner Valencia":{t:"Ecuador's penalty & free-kick taker and talisman — carries the attack at $5.9.",v:true},
+"Hirving Lozano":{t:"Model read: deeper-lying midfielder for Mexico. Some rotation risk (start prob 0.7). Price is estimated — verify before locking.",v:false},
+"Thibaut Courtois":{t:"Model read: goalkeeper for Belgium. Clean-sheet/save value tied to Belgium's ~50% per-match CS odds.",v:false},
+"Diogo Costa":{t:"Model read: goalkeeper for Portugal. Clean-sheet/save value tied to Portugal's ~50% per-match CS odds.",v:false},
+"Alisson":{t:"Model read: goalkeeper for Brazil. Clean-sheet/save value tied to Brazil's ~50% per-match CS odds. Price is estimated — verify before locking.",v:false},
+"Oliver Baumann":{t:"Model read: goalkeeper for Germany. Clean-sheet/save value tied to Germany's ~48% per-match CS odds.",v:false},
+"Gregor Kobel":{t:"Model read: goalkeeper for Switzerland. Clean-sheet/save value tied to Switzerland's ~45% per-match CS odds.",v:false},
+"Luis Malagón":{t:"Model read: goalkeeper for Mexico. Clean-sheet/save value tied to Mexico's ~42% per-match CS odds. Price is estimated — verify before locking.",v:false},
+"Jules Koundé":{t:"France right-back with attacking output — assist + CS upside on a strong defense.",v:true},
+"William Saliba":{t:"Model read: clean-sheet defender for France. CS upside from France's ~48% shutout odds. Price is estimated — verify before locking.",v:false},
+"Dayot Upamecano":{t:"Model read: clean-sheet defender for France. CS upside from France's ~48% shutout odds.",v:false},
+"Theo Hernández":{t:"Model read: attack-minded defender for France. Gets forward — decent assist share for a defender. CS upside from France's ~48% shutout odds.",v:false},
+"Virgil van Dijk":{t:"Netherlands captain & center-back — clean-sheet anchor with set-piece goal threat. Premium defender at $5.5.",v:true},
+"Denzel Dumfries":{t:"Netherlands wing-back with high attacking output — strong assist + goal share for a defender, plus CS upside.",v:true},
+"Matthijs de Ligt":{t:"Model read: clean-sheet defender for Netherlands. CS upside from Netherlands's ~45% shutout odds. Some rotation risk (start prob 0.7). Price is estimated — verify before locking.",v:false},
+"John Stones":{t:"Model read: clean-sheet defender for England. CS upside from England's ~58% shutout odds. Some rotation risk (start prob 0.7).",v:false},
+"Marc Guéhi":{t:"Model read: clean-sheet defender for England. CS upside from England's ~58% shutout odds.",v:false},
+"Dean Huijsen":{t:"Model read: clean-sheet defender for Spain. CS upside from Spain's ~62% shutout odds. Price is estimated — verify before locking.",v:false},
+"Marquinhos":{t:"Model read: clean-sheet defender for Brazil. CS upside from Brazil's ~50% shutout odds.",v:false},
+"Gabriel Magalhães":{t:"Model read: attack-minded defender for Brazil. CS upside from Brazil's ~50% shutout odds.",v:false},
+"Wesley":{t:"Model read: clean-sheet defender for Brazil. CS upside from Brazil's ~50% shutout odds. Some rotation risk (start prob 0.7). Price is estimated — verify before locking.",v:false},
+"Cristian Romero":{t:"Argentina center-back on a strong defense — clean-sheet value at $4.8 (low ownership).",v:true},
+"João Cancelo":{t:"Portugal attacking full-back, secondary set-piece involvement. Assist + CS upside at $5.3.",v:true},
+"Rúben Dias":{t:"Model read: clean-sheet defender for Portugal. CS upside from Portugal's ~50% shutout odds.",v:false},
+"Nuno Mendes":{t:"Portugal attacking left-back. Gets forward for assists, clean-sheet upside — strong defender value at $5.8.",v:true},
+"Chris Richards":{t:"Model read: clean-sheet defender for USA. CS upside from USA's ~38% shutout odds.",v:false},
+"Arthur Theate":{t:"Model read: clean-sheet defender for Belgium. CS upside from Belgium's ~50% shutout odds.",v:false},
+"Jesús Gallardo":{t:"Model read: clean-sheet defender for Mexico. CS upside from Mexico's ~42% shutout odds.",v:false},
+"Johan Vásquez":{t:"Model read: clean-sheet defender for Mexico. CS upside from Mexico's ~42% shutout odds.",v:false},
+"César Montes":{t:"Model read: clean-sheet defender for Mexico. CS upside from Mexico's ~42% shutout odds.",v:false},
+"Aurélien Tchouaméni":{t:"Model read: deeper-lying midfielder for France. Bonus CS point likely vs weaker group foes.",v:false},
+"Adrien Rabiot":{t:"Model read: deeper-lying midfielder for France. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.6.",v:false},
+"Kingsley Coman":{t:"Model read: deeper-lying midfielder for France. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.5. Price is estimated — verify before locking.",v:false},
+"Frenkie de Jong":{t:"Model read: deeper-lying midfielder for Netherlands. Bonus CS point likely vs weaker group foes.",v:false},
+"Ryan Gravenberch":{t:"Model read: deeper-lying midfielder for Netherlands. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.7).",v:false},
+"Donyell Malen":{t:"Model read: deeper-lying midfielder for Netherlands. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.5. Price is estimated — verify before locking.",v:false},
+"Granit Xhaka":{t:"Switzerland's penalty taker (qualifier trail) and captain — set-piece value from deep midfield.",v:true},
+"Dan Ndoye":{t:"Model read: deeper-lying midfielder for Switzerland. Carries a real goal share. Bonus CS point likely vs weaker group foes. Price is estimated — verify before locking.",v:false},
+"Martín Zubimendi":{t:"Model read: deeper-lying midfielder for Spain. Bonus CS point likely vs weaker group foes.",v:false},
+"Matheus Cunha":{t:"Model read: deeper-lying midfielder for Brazil. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.6. Price is estimated — verify before locking.",v:false},
+"Enzo Fernández":{t:"Model read: deeper-lying midfielder for Argentina. Bonus CS point likely vs weaker group foes. Price is estimated — verify before locking.",v:false},
+"Rodrigo De Paul":{t:"Model read: deeper-lying midfielder for Argentina. Bonus CS point likely vs weaker group foes.",v:false},
+"Alexis Mac Allister":{t:"Model read: deeper-lying midfielder for Argentina. Bonus CS point likely vs weaker group foes.",v:false},
+"Vitinha":{t:"Model read: deeper-lying midfielder for Portugal. Bonus CS point likely vs weaker group foes.",v:false},
+"João Neves":{t:"Model read: deeper-lying midfielder for Portugal. Bonus CS point likely vs weaker group foes. Price is estimated — verify before locking.",v:false},
+"Pedro Neto":{t:"Model read: deeper-lying midfielder for Portugal. Bonus CS point likely vs weaker group foes. ⚠️ Rotation/start risk — start prob 0.6.",v:false},
+"Morgan Rogers":{t:"Model read: deeper-lying midfielder for England. Bonus CS point likely vs weaker group foes. Some rotation risk (start prob 0.75).",v:false},
+"Weston McKennie":{t:"Model read: deeper-lying midfielder for USA.",v:false},
+"Tyler Adams":{t:"Model read: deeper-lying midfielder for USA. Price is estimated — verify before locking.",v:false},
+"Tim Weah":{t:"Model read: deeper-lying midfielder for USA.",v:false},
+"Edson Álvarez":{t:"Model read: deeper-lying midfielder for Mexico. Price is estimated — verify before locking.",v:false},
+"Gilberto Mora":{t:"⚠️ 17yo phenom — genuinely uncertain: some predicted XIs start him, others use him as an impact sub. Start prob cut to 0.50.",v:false},
+"Alexis Vega":{t:"Model read: deeper-lying midfielder for Mexico. Carries a real goal share. Price is estimated — verify before locking.",v:false},
+"Amadou Onana":{t:"Model read: deeper-lying midfielder for Belgium. Bonus CS point likely vs weaker group foes.",v:false},
+"Tim Ream":{t:"Model read: clean-sheet defender for USA. CS upside from USA's ~38% shutout odds. Some rotation risk (start prob 0.7).",v:false},
+"Ricardo Pepi":{t:"Model read: forward for USA. Takes ~10% of USA's goals in the model. ⚠️ Rotation/start risk — start prob 0.5.",v:false},
+"Alexander Isak":{t:"Sweden's co-striker alongside Gyökeres — elite finisher returning from an injury-disrupted club season. Secondary to Gyökeres on penalties.",v:true},
+"Viktor Gyökeres":{t:"Sweden's penalty taker and talisman — hat-trick hero in the playoff that sent them to the WC. Takes the lion's share of a low-output team's goals. Model's focal Swede.",v:true},
+"Rayan Cherki":{t:"France rotation forward — dazzling talent but stuck behind Mbappé/Dembélé/Olise/Doué (start prob 0.55). Pricey for the minutes.",v:true},
+"Bradley Barcola":{t:"France rotation forward competing for one spot — recent hamstring history and deep competition mean real minutes risk.",v:true},
+"Ollie Watkins":{t:"England's backup #9 behind Kane — limited minutes barring injury (start prob 0.45). Squad-filler value only.",v:true},
+"Bernardo Silva":{t:"Portugal's tireless creator — high assist share, though not on set pieces (Bruno/Ronaldo handle those). Reliable starter.",v:true}
+};
+const GOALPTS={GK:9,DEF:7,MID:6,FWD:5};
+let P=[]; // computed players
+function build(){
+  P = RAW.map((r,i)=>{
+    const [name,team,pos,price,est,own,gs,as,micro,sp]=r; const t=TEAMS[team];
+    const _nn=NOTES[name]; return {id:i,name,team,pos,price,est,own,gs,as,micro,sp,lock:false,exc:false,t,dropped:DROPPED.has(name),note:_nn?_nn.t:'',noteV:_nn?_nn.v:false};
+  });
+  P.forEach(compute);
+}
+function compute(p){
+  const t=p.t, gms=t.g*p.sp;
+  p.xg = +(t.pg*p.gs).toFixed(2);
+  p.xa = +(t.pa*p.as).toFixed(2);
+  p.games=+(t.g*p.sp).toFixed(1); /* expected starts over the 3 group games */
+  const apPts = 2*gms;
+  const gPts = p.xg*GOALPTS[p.pos];
+  const aPts = p.xa*3;
+  let csPts=0, conc=0;
+  if(p.pos==="GK"||p.pos==="DEF"){ csPts = gms*t.cs*5; conc = -gms*t.cp; }
+  else if(p.pos==="MID"){ csPts = gms*t.cs*1; }
+  const mPts = p.micro*gms;
+  let diff=0;
+  if(p.own!=null && p.own<5){ diff = 2*gms*Math.min(.45,(p.xg+p.xa)/Math.max(gms,1)+.08); }
+  const cards = -0.12*gms;
+  p.dec={g:gPts,a:aPts,c:csPts,ap:apPts,m:mPts};
+  p.pts = +(apPts+gPts+aPts+csPts+conc+mPts+diff+cards).toFixed(1);
+  p.ppm = +(p.pts/p.price).toFixed(2);
+}
+
+/* ================= TABS ================= */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); document.getElementById('tab-'+b.dataset.tab).classList.add('on');
+}));
+
+/* ================= DATABASE TABLE ================= */
+let sortKey='pts', sortDir=-1, posFilter='ALL';
+const fmtGB = o=> o?('+'+o):'—';
+function rows(){
+  const q=document.getElementById('f-search').value.toLowerCase();
+  const nat=document.getElementById('f-nat').value;
+  const mx=document.getElementById('f-max').value;
+  const donly=document.getElementById('f-diff').checked;
+  const hidedrop=document.getElementById('f-hidedrop').checked;
+  let r=P.filter(p=>
+    (posFilter==='ALL'||p.pos===posFilter) &&
+    (!nat||p.team===nat) && (!mx||p.price<=+mx) &&
+    (!donly||(p.own!=null&&p.own<5)) &&
+    (!hidedrop||!p.dropped) &&
+    (!q||p.name.toLowerCase().includes(q)||p.t.n.toLowerCase().includes(q)));
+  r.sort((a,b)=>{
+    let va=a[sortKey],vb=b[sortKey];
+    if(sortKey==='team'){va=a.t.n;vb=b.t.n}
+    if(sortKey==='d1'){va=a.t.d1;vb=b.t.d1}
+    if(sortKey==='gb'){va=GB[a.name]||999999;vb=GB[b.name]||999999}
+    if(va==null)va=-1; if(vb==null)vb=-1;
+    if(typeof va==='string')return sortDir*va.localeCompare(vb);
+    return sortDir*(va-vb);
+  });
+  return r;
+}
+function renderTable(){
+  const tb=document.getElementById('dbbody'); tb.innerHTML='';
+  const list=rows();
+  const maxPts=Math.max(...P.map(p=>p.pts));
+  list.forEach(p=>{
+    const tr=document.createElement('tr');
+    if(p.lock)tr.classList.add('locked'); if(p.exc)tr.classList.add('excluded');
+    if(p.dropped)tr.classList.add('dropped');
+    const d=p.dec, tot=d.g+d.a+d.c+d.ap+d.m, w=k=>(d[k]/tot*Math.min(120,120*p.pts/maxPts)).toFixed(1);
+    tr.innerHTML=`
+      <td class="pname"><button class="notebtn ${p.noteV?'nv':'nm'}" data-note="${p.id}" title="${p.noteV?'verified note':'model-derived note'}">ⓘ</button> ${p.name}${p.est?'<span class="est" title="estimated price — click to correct">~est</span>':''}
+        ${p.dropped?'<span class="gone" title="not in the official player pool from the latest list — cannot be selected in the real game">NOT IN POOL</span>':''}
+        ${(p.own!=null&&p.own<5)?'<span class="diffbadge" title="under 5% owned: scouting bonus eligible">DIFF</span>':''}</td>
+      <td>${p.t.f} ${p.t.n}</td>
+      <td><span class="pos ${p.pos}">${p.pos}</span></td>
+      <td><input class="pricein" type="number" step="0.1" min="3" max="12" value="${p.price.toFixed(1)}" data-id="${p.id}" aria-label="price"></td>
+      <td>${p.own==null?'—':p.own.toFixed(1)}</td>
+      <td style="color:var(--dim)">${fmtGB(GB[p.name])}</td>
+      <td>${p.games.toFixed(1)}</td>
+      <td style="color:var(--dim)">Jun ${p.t.d1}</td>
+      <td>${p.xg.toFixed(2)}</td>
+      <td>${p.xa.toFixed(2)}</td>
+      <td style="font-weight:600">${p.pts.toFixed(1)}</td>
+      <td class="${p.ppm>=4.2?'ppm-hot':''}">${p.ppm.toFixed(2)}</td>
+      <td><div class="anatomy" title="goals ${d.g.toFixed(1)} · assists ${d.a.toFixed(1)} · CS ${d.c.toFixed(1)} · apps ${d.ap.toFixed(1)} · micro ${d.m.toFixed(1)}">
+        <span class="an-g" style="width:${w('g')}px"></span><span class="an-a" style="width:${w('a')}px"></span>
+        <span class="an-c" style="width:${w('c')}px"></span><span class="an-ap" style="width:${w('ap')}px"></span>
+        <span class="an-m" style="width:${w('m')}px"></span></div></td>
+      <td><div class="rowact">
+        <button class="lk ${p.lock?'on-lock':''}" data-id="${p.id}" title="lock into squad">⊙</button>
+        <button class="xc ${p.exc?'on-x':''}" data-id="${p.id}" title="exclude from optimizer">✕</button></div></td>`;
+    tb.appendChild(tr);
+    const ntr=document.createElement('tr'); ntr.className='noterow'; ntr.dataset.noteFor=p.id;
+    ntr.innerHTML=`<td colspan="14"><div class="notebox ${p.noteV?'nv':'nm'}"><span class="noteflag">${p.noteV?'✓ VERIFIED':'◇ MODEL'}</span> ${p.note}</div></td>`;
+    ntr.style.display='none'; tb.appendChild(ntr);
+  });
+  document.getElementById('k-n').textContent=P.filter(p=>!p.dropped).length;
+  document.getElementById('k-nat').textContent=Object.keys(TEAMS).length;
+  const top=[...P].filter(p=>!p.dropped).sort((a,b)=>b.pts-a.pts)[0];
+  document.getElementById('k-top').textContent=`${top.name} · ${top.pts.toFixed(1)} pts`;
+  const val=[...P].filter(p=>!p.dropped).sort((a,b)=>b.ppm-a.ppm)[0];
+  document.getElementById('k-val').textContent=`${val.name} · ${val.ppm.toFixed(2)}`;
+  document.getElementById('c-lock').textContent=P.filter(p=>p.lock).length;
+  document.getElementById('c-exc').textContent=P.filter(p=>p.exc).length;
+}
+document.getElementById('dbbody').addEventListener('change',e=>{
+  if(e.target.classList.contains('pricein')){
+    const p=P[+e.target.dataset.id]; p.price=Math.max(3,parseFloat(e.target.value)||p.price); p.est=0;
+    compute(p); renderTable();
+  }});
+document.getElementById('dbbody').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const p=P[+b.dataset.id];
+  if(b.classList.contains('lk')){p.lock=!p.lock; if(p.lock)p.exc=false;}
+  if(b.classList.contains('xc')){p.exc=!p.exc; if(p.exc)p.lock=false;}
+  if(b.classList.contains('notebtn')){
+    const id=b.dataset.note; const nr=document.querySelector('tr.noterow[data-note-for="'+id+'"]');
+    if(nr){ nr.style.display = nr.style.display==='none'?'table-row':'none'; b.classList.toggle('open'); }
+    return;
+  }
+  renderTable();
+});
+document.querySelectorAll('#dbtable thead th[data-k]').forEach(th=>th.addEventListener('click',()=>{
+  const k=th.dataset.k;
+  if(sortKey===k)sortDir*=-1; else {sortKey=k; sortDir=(k==='name'||k==='team'||k==='pos'||k==='gb')?1:-1;}
+  document.querySelectorAll('#dbtable thead th').forEach(x=>{x.classList.remove('sorted');x.innerHTML=x.innerHTML.replace(/ [▾▴]/,'')});
+  th.classList.add('sorted'); th.innerHTML+= sortDir<0?' ▾':' ▴';
+  renderTable();
+}));
+['f-search','f-nat','f-max','f-diff','f-hidedrop'].forEach(id=>document.getElementById(id).addEventListener('input',renderTable));
+document.querySelectorAll('#f-pos button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#f-pos button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); posFilter=b.dataset.p; renderTable();
+}));
+
+/* ================= OPTIMIZER ================= */
+const QUOTA={GK:2,DEF:5,MID:5,FWD:3}, BUDGET=100.0, NATCAP=3;
+const FORMS=[[4,4,2],[4,3,3],[4,5,1],[3,4,3],[3,5,2],[5,4,1],[5,3,2]];
+function squadScore(sq){
+  const by={GK:[],DEF:[],MID:[],FWD:[]};
+  sq.forEach(p=>by[p.pos].push(p));
+  Object.values(by).forEach(a=>a.sort((x,y)=>y.pts-x.pts));
+  let best=null;
+  for(const [d,m,f] of FORMS){
+    if(by.DEF.length<d||by.MID.length<m||by.FWD.length<f)continue;
+    const xi=[by.GK[0],...by.DEF.slice(0,d),...by.MID.slice(0,m),...by.FWD.slice(0,f)];
+    const xiPts=xi.reduce((s,p)=>s+p.pts,0);
+    if(!best||xiPts>best.xiPts)best={xi,xiPts,form:[d,m,f]};
+  }
+  if(!best)return null;
+  const xiIds=new Set(best.xi.map(p=>p.id));
+  const bench=sq.filter(p=>!xiIds.has(p.id));
+  const cap=best.xi.reduce((a,b)=>a.pts>b.pts?a:b);
+  const capGrade=best.xi.filter(p=>p.pts/p.t.g>=5.5);
+  const capSlots=new Set(capGrade.map(p=>p.t.d1));
+  const ladder = capGrade.length>=2 && capSlots.size>=2;
+  const capFactor = ladder?1.0:0.85;
+  const xiSlots=best.xi.map(p=>p.t.d1).sort((a,b)=>a-b);
+  const medSlot=xiSlots[Math.floor(xiSlots.length/2)];
+  let benchVal=0;
+  bench.forEach(p=>{ benchVal += p.pts * (p.t.d1>medSlot?0.30:0.15); });
+  best.bench=bench; best.cap=cap; best.ladder=ladder;
+  best.slots=[...new Set(sq.map(p=>p.t.d1))].sort((a,b)=>a-b);
+  best.score=best.xiPts + capFactor*cap.pts + benchVal;
+  return best;
+}
+function validAdd(sq,p,nat){
+  return sq.filter(x=>x.pos===p.pos).length<QUOTA[p.pos] && (nat[p.team]||0)<NATCAP;
+}
+function seed(pool,locked){
+  let sq=[...locked], nat={}; sq.forEach(p=>nat[p.team]=(nat[p.team]||0)+1);
+  let spend=sq.reduce((s,p)=>s+p.price,0);
+  const sorted=[...pool].sort((a,b)=>b.ppm-a.ppm);
+  const minByPos={GK:Math.min(...pool.filter(p=>p.pos==='GK').map(p=>p.price)),
+    DEF:Math.min(...pool.filter(p=>p.pos==='DEF').map(p=>p.price)),
+    MID:Math.min(...pool.filter(p=>p.pos==='MID').map(p=>p.price)),
+    FWD:Math.min(...pool.filter(p=>p.pos==='FWD').map(p=>p.price))};
+  for(const p of sorted){
+    if(sq.length>=15)break;
+    if(sq.some(x=>x.id===p.id))continue;
+    if(!validAdd(sq,p,nat))continue;
+    let reserve=0;
+    for(const pos of ['GK','DEF','MID','FWD']){
+      let need=QUOTA[pos]-sq.filter(x=>x.pos===pos).length-(p.pos===pos?1:0);
+      reserve+=Math.max(0,need)*minByPos[pos];
+    }
+    if(spend+p.price+reserve<=BUDGET){sq.push(p);nat[p.team]=(nat[p.team]||0)+1;spend+=p.price;}
+  }
+  for(const pos of ['GK','DEF','MID','FWD']){
+    while(sq.filter(x=>x.pos===pos).length<QUOTA[pos]){
+      const cands=pool.filter(p=>p.pos===pos&&!sq.some(x=>x.id===p.id)&&(nat[p.team]||0)<NATCAP&&spend+p.price<=BUDGET)
+        .sort((a,b)=>a.price-b.price);
+      if(!cands.length)return null;
+      const p=cands[0];sq.push(p);nat[p.team]=(nat[p.team]||0)+1;spend+=p.price;
+    }
+  }
+  return sq;
+}
+function optimize(){
+  const pool=P.filter(p=>!p.exc && !p.dropped);
+  const locked=P.filter(p=>p.lock);
+  if(locked.length>15)return null;
+  let bestSq=null,bestScore=-1;
+  for(let r=0;r<6;r++){
+    let sq=seed(pool,locked); if(!sq)continue;
+    let sc=squadScore(sq); if(!sc)continue;
+    for(let it=0;it<4000;it++){
+      const i=Math.floor(Math.random()*15); const out=sq[i];
+      if(out.lock)continue;
+      const cands=pool.filter(p=>p.pos===out.pos&&!sq.some(x=>x.id===p.id));
+      if(!cands.length)continue;
+      const inn=cands[Math.floor(Math.random()*cands.length)];
+      const spend=sq.reduce((s,p)=>s+p.price,0)-out.price+inn.price;
+      if(spend>BUDGET)continue;
+      const nat={};sq.forEach(p=>{if(p.id!==out.id)nat[p.team]=(nat[p.team]||0)+1});
+      if((nat[inn.team]||0)>=NATCAP)continue;
+      const trial=sq.map(p=>p.id===out.id?inn:p);
+      const tsc=squadScore(trial);
+      if(tsc&&tsc.score>sc.score){sq=trial;sc=tsc;}
+    }
+    if(sc.score>bestScore){bestScore=sc.score;bestSq=sq;}
+  }
+  return bestSq;
+}
+let currentSq=null;
+document.getElementById('runopt').addEventListener('click',()=>{
+  const btn=document.getElementById('runopt'); btn.disabled=true; btn.textContent='Optimizing…';
+  setTimeout(()=>{
+    currentSq=optimize();
+    renderSquad();
+    btn.disabled=false; btn.textContent='Run optimizer';
+  },30);
+});
+function chip(p,isCap){
+  return `<div class="chip" data-id="${p.id}" title="click to exclude & re-run">
+    ${isCap?'<span class="cap">C</span>':''}
+    <div class="n">${p.name}</div>
+    <div class="s">${p.t.f} ${p.pos} · $${p.price.toFixed(1)}m · MD1 Jun ${p.t.d1}</div>
+    <div class="pts">${p.pts.toFixed(1)} pts</div></div>`;
+}
+function renderSquad(){
+  const wrap=document.getElementById('pitchwrap');
+  if(!currentSq){wrap.innerHTML='<div class="empty">No feasible squad found — loosen locks/exclusions or correct prices.</div>';return;}
+  const sc=squadScore(currentSq);
+  const spend=currentSq.reduce((s,p)=>s+p.price,0);
+  document.getElementById('o-spend').textContent='$'+spend.toFixed(1)+'m';
+  document.getElementById('o-itb').textContent='$'+(BUDGET-spend).toFixed(1)+'m';
+  const bar=document.getElementById('o-bar');
+  bar.querySelector('i').style.width=Math.min(100,spend)+'%';
+  bar.classList.toggle('over',spend>BUDGET);
+  document.getElementById('o-pts').textContent=sc.score.toFixed(1);
+  document.getElementById('o-cap').textContent=sc.cap.name+(sc.ladder?' (+ladder)':'');
+  document.getElementById('o-slots').innerHTML=sc.slots.map(s=>`<span style="border-color:rgba(182,242,62,.4);color:var(--volt)">Jun ${s}</span>`).join('')
+    +(sc.ladder?'':'<span style="border-color:rgba(229,96,76,.5);color:var(--red)" title="fewer than 2 captain-grade players in different kickoff slots">no captain ladder</span>');
+  const natN={};currentSq.forEach(p=>natN[p.team]=(natN[p.team]||0)+1);
+  document.getElementById('o-nats').innerHTML=Object.entries(natN).sort((a,b)=>b[1]-a[1])
+    .map(([t,n])=>`<span class="${n>=NATCAP?'max':''}">${TEAMS[t].f} ${t} ×${n}</span>`).join('');
+  const [d,m,f]=sc.form;
+  const xi=sc.xi;
+  const row=(arr,cap)=>'<div class="prow">'+arr.map(p=>chip(p,p.id===sc.cap.id)).join('')+'</div>';
+  wrap.innerHTML=`<div class="pitch">
+    ${row([xi[0]])}
+    ${row(xi.slice(1,1+d))}
+    ${row(xi.slice(1+d,1+d+m))}
+    ${row(xi.slice(1+d+m))}
+    <div class="bench"><div class="blab">Bench — scores via substitution only</div>
+      <div class="prow">${sc.bench.map(p=>chip(p,false)).join('')}</div></div>
+  </div>
+  <div style="font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:10px;text-align:center">
+    Formation ${d}-${m}-${f} · click any player to exclude and re-optimize</div>`;
+  wrap.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    P[+c.dataset.id].exc=true; P[+c.dataset.id].lock=false; renderTable();
+    document.getElementById('runopt').click();
+  }));
+}
+
+/* ================= DROPPED-FROM-POOL SET ================= */
+/* Players in the model that are NOT present in the latest official player list (fifa-fantasy-players-1187.csv).
+   They remain visible (toggle the filter) but are excluded from the optimizer and KPIs,
+   because they cannot be selected in the real game. */
+const DROPPED = new Set(["Cole Palmer","Phil Foden","Estêvão Willian","Rodrygo","Xavi Simons","Kenan Yıldız","Mohammed Kudus","Serge Gnabry","Álvaro Morata","Loïs Openda","Hugo Ekitike","João Pedro","Richarlison","Hirving Lozano","Matthijs de Ligt","Dean Huijsen","Wesley","Kingsley Coman"]);
+
+/* ================= INIT ================= */
+build();
+const natSel=document.getElementById('f-nat');
+Object.entries(TEAMS).sort((a,b)=>a[1].n.localeCompare(b[1].n)).forEach(([k,t])=>{
+  const o=document.createElement('option');o.value=k;o.textContent=t.f+' '+t.n;natSel.appendChild(o);
+});
+renderTable();
+</script>
+</body>
+</html>
